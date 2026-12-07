@@ -1,0 +1,44 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: IBM Plex
+Source: https://github.com/IBM/plex
+Comment:
+ "IBM" and "IBM Plex" are trademarks of IBM Corp.
+ .
+ The short-lived upstream version v1.1.4 was dual-licensed as "OFL-1.1
+ or Apache-2.0". The Apache license has been pulled from v1.1.5 because
+ of a request of the IBM legal team. There is an upstream issue where these
+ licensing changes are discussed: https://github.com/IBM/plex/issues/190.
+
+Files: *
+Copyright: © 2017-2018 IBM Corp. with Reserved Font Name "Plex"
+License: OFL-1.1
+Comment: OFL licensed with Reserved Font Name "Plex".
+
+Files: debian/*
+Copyright: 2018-2022 Paride Legovini <paride@debian.org>
+License: ISC
+
+Files: debian/*.metainfo.xml
+Copyright: 2018-2019 Paride Legovini <paride@debian.org>
+License: CC0-1.0
+
+License: OFL-1.1
+ On Debian systems, the full text of the Open Font License version 1.1
+ can be found in the file "/usr/share/common-licenses/OFL-1.1".
+
+License: ISC
+ Permission to use, copy, modify, and/or distribute this software for any
+ purpose with or without fee is hereby granted, provided that the above
+ copyright notice and this permission notice appear in all copies.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+ WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+ MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+ WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+License: CC0-1.0
+ On Debian systems, the full text of the Creative Commons CC0 1.0
+ Universal can be found in the file "/usr/share/common-licenses/CC0-1.0".
