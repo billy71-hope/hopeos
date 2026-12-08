@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Hope Silas Godwin ALLISSOU, créateur de hopOS</title>
-  <meta property="og:image" content="https://billy71-hope.github.io/hopos/assets/img/logo-hopos.png">
+  <meta property="og:image" content="https://billy71-hope.github.io/hopos/assets/img/auteur.jpg">
   <meta name="description" content="Hope Silas Godwin ALLISSOU, étudiant en licence d'informatique à l'ESGC-VAK (Gbégamey), passionné de cybersécurité et créateur du système d'exploitation hopOS.">
   <meta name="author" content="Hope Silas Godwin ALLISSOU">
   <link rel="canonical" href="https://billy71-hope.github.io/hopos/auteur.html">
@@ -42,6 +42,7 @@
       },
       "knowsAbout": ["Cybersécurité", "Python", "C", "Algorithmique", "Bases de données", "Développement web", "Réseaux", "Logiciels libres", "Linux"],
       "url": "https://billy71-hope.github.io/hopos/auteur.html",
+      "image": "https://billy71-hope.github.io/hopos/assets/img/auteur.jpg",
       "sameAs": [
         "https://github.com/billy71-hope",
         "https://www.linkedin.com/in/gd-billy-4bbb37402",
@@ -69,7 +70,10 @@
 
   <main id="contenu" class="l-container">
     <div class="profile">
-      <div class="profile__avatar" aria-hidden="true">HA</div>
+      <img class="profile__avatar" src="assets/img/auteur-320.webp"
+           srcset="assets/img/auteur-160.webp 160w, assets/img/auteur-320.webp 320w"
+           sizes="(min-width: 48em) 8rem, 6rem" width="320" height="320"
+           alt="Portrait de Hope Silas Godwin ALLISSOU">
       <div>
         <h1 class="profile__name">Hope Silas Godwin ALLISSOU</h1>
         <p class="profile__role">Étudiant en informatique et créateur de hopOS</p>
@@ -149,7 +153,12 @@
           <div class="site-footer__group">
             <h2 class="site-footer__title">L'auteur</h2>
             <ul>
-              <li><a href="auteur.html">Hope Silas Godwin ALLISSOU</a></li>
+              <li>
+                <a class="site-footer__author" href="auteur.html">
+                  <img src="assets/img/auteur-96.webp" width="96" height="96" alt="" loading="lazy">
+                  <span>Hope Silas Godwin ALLISSOU</span>
+                </a>
+              </li>
               <li><a href="https://www.linkedin.com/in/gd-billy-4bbb37402" rel="me noopener">LinkedIn</a></li>
               <li><a href="https://github.com/billy71-hope" rel="me noopener">GitHub</a></li>
               <li><a href="https://wa.me/2290148934653" rel="me noopener">WhatsApp</a></li>
