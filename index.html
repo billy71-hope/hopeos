@@ -47,7 +47,7 @@
       <ul class="hero__facts">
         <li>PC 64 bits (amd64)</li>
         <li>Démarrage UEFI et BIOS</li>
-        <li>Clé USB de 32 Go</li>
+        <li>Clé USB de 8 Go</li>
       </ul>
     </div>
     </div>
@@ -94,8 +94,8 @@
               <p>L'ISO se télécharge en un seul fichier. La version 1.0.0 est en cours de publication : le bouton s'activera dès qu'elle sera en ligne.</p>
               <div class="download">
                 <div class="download__file">
-                  <span class="download__name">hopOS-1.0.0-amd64.iso</span>
-                  <span class="download__meta">Un seul fichier, environ 22 Go</span>
+                  <span class="download__name">hopOS-1.0.0-leger-amd64.iso</span>
+                  <span class="download__meta">Un seul fichier, environ 4 Go</span>
                 </div>
                 <span class="button button--primary" aria-disabled="true">Bientôt disponible</span>
               </div>
@@ -108,9 +108,9 @@
               <p>Cette vérification garantit que l'ISO est complète et n'a pas été modifiée. Calculez l'empreinte de l'ISO avec la commande de votre système, puis comparez-la avec l'empreinte officielle :</p>
               <p class="download__pending">L'empreinte officielle sera publiée ici en même temps que l'ISO.</p>
               <div class="os-switch">
-                <div class="terminal"><span class="terminal__label">Linux</span><pre class="terminal__code"><code><span class="terminal__line" data-cmd="sha256sum hopOS-1.0.0-amd64.iso"><span class="terminal__prompt" aria-hidden="true">$ </span>sha256sum hopOS-1.0.0-amd64.iso</span></code></pre></div>
-                <div class="terminal"><span class="terminal__label">macOS et Windows</span><pre class="terminal__code"><code><span class="terminal__line" data-cmd="shasum -a 256 hopOS-1.0.0-amd64.iso"><span class="terminal__prompt" aria-hidden="true">$ </span>shasum -a 256 hopOS-1.0.0-amd64.iso</span>
-<span class="terminal__line" data-cmd="certutil -hashfile hopOS-1.0.0-amd64.iso SHA256"><span class="terminal__prompt" aria-hidden="true">$ </span>certutil -hashfile hopOS-1.0.0-amd64.iso SHA256</span></code></pre></div>
+                <div class="terminal"><span class="terminal__label">Linux</span><pre class="terminal__code"><code><span class="terminal__line" data-cmd="sha256sum hopOS-1.0.0-leger-amd64.iso"><span class="terminal__prompt" aria-hidden="true">$ </span>sha256sum hopOS-1.0.0-leger-amd64.iso</span></code></pre></div>
+                <div class="terminal"><span class="terminal__label">macOS et Windows</span><pre class="terminal__code"><code><span class="terminal__line" data-cmd="shasum -a 256 hopOS-1.0.0-leger-amd64.iso"><span class="terminal__prompt" aria-hidden="true">$ </span>shasum -a 256 hopOS-1.0.0-leger-amd64.iso</span>
+<span class="terminal__line" data-cmd="certutil -hashfile hopOS-1.0.0-leger-amd64.iso SHA256"><span class="terminal__prompt" aria-hidden="true">$ </span>certutil -hashfile hopOS-1.0.0-leger-amd64.iso SHA256</span></code></pre></div>
               </div>
               <p class="notice notice--danger"><strong>Empreinte différente ?</strong> N'utilisez pas l'ISO. Supprimez-la et téléchargez-la de nouveau.</p>
             </div>
@@ -119,11 +119,11 @@
           <li class="steps__item">
             <h3 class="steps__title">Copier l'ISO sur une clé USB</h3>
             <div class="steps__body">
-              <p class="notice notice--danger"><strong>Tout le contenu de la clé sera effacé.</strong> Utilisez une clé de 32 Go minimum, sans données à garder.</p>
+              <p class="notice notice--danger"><strong>Tout le contenu de la clé sera effacé.</strong> Utilisez une clé de 8 Go minimum, sans données à garder.</p>
               <p>Sous Windows ou macOS, utilisez <a href="https://etcher.balena.io/">balenaEtcher</a> : choisissez l'ISO, la clé, puis « Flash ». Sous Linux, repérez d'abord la clé, la ligne <code>usb</code> de la bonne taille. N'utilisez jamais le disque système, souvent <code>sda</code> ou <code>nvme0n1</code>.</p>
               <div class="os-switch">
                 <div class="terminal"><span class="terminal__label">Linux : repérer la clé</span><pre class="terminal__code"><code><span class="terminal__line" data-cmd="lsblk -d -o NAME,SIZE,MODEL,TRAN"><span class="terminal__prompt" aria-hidden="true">$ </span>lsblk -d -o NAME,SIZE,MODEL,TRAN</span></code></pre></div>
-                <div class="terminal"><span class="terminal__label">Linux : écrire l&#x27;ISO (remplacez sdX)</span><pre class="terminal__code"><code><span class="terminal__line" data-cmd="sudo dd if=hopOS-1.0.0-amd64.iso of=/dev/sdX bs=4M status=progress conv=fsync"><span class="terminal__prompt" aria-hidden="true">$ </span>sudo dd if=hopOS-1.0.0-amd64.iso of=/dev/sdX bs=4M status=progress conv=fsync</span></code></pre></div>
+                <div class="terminal"><span class="terminal__label">Linux : écrire l&#x27;ISO (remplacez sdX)</span><pre class="terminal__code"><code><span class="terminal__line" data-cmd="sudo dd if=hopOS-1.0.0-leger-amd64.iso of=/dev/sdX bs=4M status=progress conv=fsync"><span class="terminal__prompt" aria-hidden="true">$ </span>sudo dd if=hopOS-1.0.0-leger-amd64.iso of=/dev/sdX bs=4M status=progress conv=fsync</span></code></pre></div>
               </div>
             </div>
           </li>
@@ -135,6 +135,17 @@
               <p>Le menu de hopOS propose deux usages. Le <strong>mode live</strong> sert à essayer le système sans rien toucher à l'ordinateur. L'<strong>installation graphique</strong> installe hopOS sur un disque : elle efface le disque choisi.</p>
               <p>Si la clé n'apparaît pas, désactivez « Secure Boot » dans les réglages UEFI du PC, puis réessayez.</p>
               <p class="notice notice--success"><strong>Après l'installation</strong>, le système se met à jour depuis le Centre de contrôle, ou avec <code>sudo hopos update</code>. Les mises à jour sont signées.</p>
+            </div>
+          </li>
+
+          <li class="steps__item">
+            <h3 class="steps__title">Installer les outils de sécurité</h3>
+            <div class="steps__body">
+              <p>L'ISO contient le système, le bureau et les applications hopOS. Les outils de tests d'intrusion s'installent ensuite, connecté à Internet : environ 270 outils de Debian (nmap, Wireshark, sqlmap, John, Hashcat…), puis quarante outils de référence pris chez leurs auteurs (Metasploit, Burp Suite, ZAP, Ghidra, nuclei, SecLists…).</p>
+              <div class="terminal"><span class="terminal__label">Terminal de hopOS, une fois installé</span><pre class="terminal__code"><code><span class="terminal__line" data-cmd="sudo apt update"><span class="terminal__prompt" aria-hidden="true">$ </span>sudo apt update</span>
+<span class="terminal__line" data-cmd="sudo apt install hopos-outils-debian"><span class="terminal__prompt" aria-hidden="true">$ </span>sudo apt install hopos-outils-debian</span>
+<span class="terminal__line" data-cmd="sudo hopos-outils installer"><span class="terminal__prompt" aria-hidden="true">$ </span>sudo hopos-outils installer</span></code></pre></div>
+              <p>Comptez environ 7 Go de téléchargement. Chaque outil hors Debian est vérifié par son empreinte avant d'être installé, et <code>sudo hopos update</code> les tient à jour.</p>
             </div>
           </li>
         </ol>
@@ -176,7 +187,7 @@
           <div class="specs__row"><dt>Processeur</dt><dd>64 bits x86 (amd64)</dd></div>
           <div class="specs__row"><dt>Mémoire</dt><dd>4 Go minimum, 8 Go conseillés</dd></div>
           <div class="specs__row"><dt>Disque</dt><dd>100 Go conseillés pour l'installation</dd></div>
-          <div class="specs__row"><dt>Clé USB</dt><dd>32 Go minimum</dd></div>
+          <div class="specs__row"><dt>Clé USB</dt><dd>8 Go minimum</dd></div>
           <div class="specs__row"><dt>Démarrage</dt><dd>UEFI ou BIOS classique</dd></div>
         </dl>
       </div>
