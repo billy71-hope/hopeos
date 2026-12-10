@@ -10,6 +10,8 @@
   <meta name="description" content="hopOS, système personnel de pentest basé sur Debian, créé par Hope Silas Godwin ALLISSOU : téléchargement de l'ISO, vérification et installation.">
   <meta name="author" content="Hope Silas Godwin ALLISSOU">
   <link rel="canonical" href="https://billy71-hope.github.io/hopos/">
+  <link rel="alternate" hreflang="fr" href="https://billy71-hope.github.io/hopos/">
+  <link rel="alternate" hreflang="en" href="https://billy71-hope.github.io/hopos/en.html">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
@@ -31,6 +33,7 @@
           <a href="https://github.com/billy71-hope/hopos/blob/main/docs/guide-utilisateur.md">Guide</a>
           <a href="https://github.com/billy71-hope/hopos">Code source</a>
           <a href="auteur.html">Auteur</a>
+          <a href="en.html" hreflang="en" lang="en">English</a>
         </nav>
       </div>
     </div>
@@ -106,7 +109,7 @@
             <h3 class="steps__title">Vérifier l'empreinte</h3>
             <div class="steps__body">
               <p>Cette vérification garantit que l'ISO est complète et n'a pas été modifiée. Calculez l'empreinte de l'ISO avec la commande de votre système, puis comparez-la avec l'empreinte officielle :</p>
-              <p class="download__pending">L'empreinte officielle sera publiée ici en même temps que l'ISO.</p>
+              <p class="download__pending">L&#x27;empreinte officielle sera publiée ici en même temps que l&#x27;ISO.</p>
               <div class="os-switch">
                 <div class="terminal"><span class="terminal__label">Linux</span><pre class="terminal__code"><code><span class="terminal__line" data-cmd="sha256sum hopOS-1.0.0-leger-amd64.iso"><span class="terminal__prompt" aria-hidden="true">$ </span>sha256sum hopOS-1.0.0-leger-amd64.iso</span></code></pre></div>
                 <div class="terminal"><span class="terminal__label">macOS et Windows</span><pre class="terminal__code"><code><span class="terminal__line" data-cmd="shasum -a 256 hopOS-1.0.0-leger-amd64.iso"><span class="terminal__prompt" aria-hidden="true">$ </span>shasum -a 256 hopOS-1.0.0-leger-amd64.iso</span>
