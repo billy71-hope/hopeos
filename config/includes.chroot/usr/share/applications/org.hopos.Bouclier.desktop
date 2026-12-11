@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=hopOS Bouclier
+GenericName=Sécurité du poste
+Comment=Bouton panique, coupe-circuit VPN, USB, antivirus, verrouillage de proximité, journal scellé et durcissement
+Exec=hopos-bouclier
+Icon=org.hopos.Bouclier
+Terminal=false
+Categories=Security;System;Settings;
+Keywords=bouclier;panique;killswitch;usb;usbguard;antivirus;journal;durcissement;harden;
+StartupNotify=true

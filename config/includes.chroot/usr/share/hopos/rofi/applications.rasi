@@ -1,0 +1,51 @@
+/* hopOS — liste des applications (rofi) : plein écran clair, grille d'icônes, recherche en haut.
+   Jetons alignés sur ceux des applications hopOS (radar/gui/style.css). */
+* {
+    color-veil:    rgba(243, 245, 248, 0.94);
+    color-surface: #FFFFFF;
+    color-line:    #D8DEE6;
+    color-text:    #0E1A2B;
+    color-muted:   #556275;
+    color-accent:  #1D5FD1;
+    color-accent-soft: #E3ECFB;
+    font: "IBM Plex Sans 12";
+    background-color: transparent;
+    text-color: @color-text;
+}
+window {
+    fullscreen: true;
+    background-color: @color-veil;
+    padding: 6% 12%;
+}
+mainbox { spacing: 32px; children: [ inputbar, listview ]; }
+inputbar {
+    background-color: @color-surface;
+    border: 1px;
+    border-color: @color-line;
+    border-radius: 10px;
+    padding: 12px 18px;
+    margin: 0 22%;
+    children: [ prompt, entry ];
+    spacing: 12px;
+}
+prompt { text-color: @color-muted; }
+entry { placeholder: "Rechercher une application"; placeholder-color: @color-muted; cursor: text; }
+listview {
+    columns: 7;
+    lines: 4;
+    spacing: 16px;
+    fixed-columns: true;
+    flow: horizontal;
+    scrollbar: false;
+}
+element {
+    orientation: vertical;
+    padding: 16px 8px;
+    spacing: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+element selected.normal { background-color: @color-accent-soft; text-color: @color-accent; }
+element-icon { size: 56px; horizontal-align: 0.5; cursor: inherit; }
+element-text { horizontal-align: 0.5; vertical-align: 0.5; text-color: inherit; cursor: inherit; }
+configuration { display-drun: "Applications"; }

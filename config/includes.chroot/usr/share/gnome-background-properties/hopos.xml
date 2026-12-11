@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE wallpapers SYSTEM "gnome-wp-list.dtd">
+<wallpapers>
+  <wallpaper deleted="false">
+    <name>hopOS</name>
+    <filename>/usr/share/backgrounds/hopos/hopos-wallpaper.svg</filename>
+    <filename-dark>/usr/share/backgrounds/hopos/hopos-wallpaper.svg</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#F7F9FB</pcolor>
+    <scolor>#F7F9FB</scolor>
+  </wallpaper>
+</wallpapers>

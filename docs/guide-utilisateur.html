@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:">
+<meta name="referrer" content="no-referrer">
+<title>Guide d&#x27;utilisation — hopOS 1.0.0</title>
+<style>
+:root {
+  --color-bg: #05080F; --color-surface: #0B1220; --color-surface-2: #111A2E;
+  --color-line: rgba(148, 163, 184, 0.16); --color-accent: #22D3EE; --color-accent-soft: rgba(34, 211, 238, 0.12);
+  --color-text: #E2E8F0; --color-muted: #94A3B8; --color-warn: #FBBF24;
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-6: 1.5rem; --space-8: 2rem;
+  --radius-1: 0.375rem; --radius-2: 0.75rem;
+  --font-ui: "Inter", system-ui, sans-serif; --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-title: "Orbitron", "Inter", sans-serif;
+  --text-sm: 0.875rem; --text-base: 1rem; --text-lg: 1.25rem; --text-xl: 1.5rem; --text-2xl: 2rem;
+}
+* { box-sizing: border-box; }
+html { background: var(--color-bg); color: var(--color-text); font: var(--text-base)/1.65 var(--font-ui); }
+body { margin: 0; padding: var(--space-6) var(--space-4); }
+main { max-width: 52rem; margin: 0 auto; }
+h1 { font: 700 var(--text-xl)/1.25 var(--font-title); color: var(--color-accent); letter-spacing: 0.02em; margin: 0 0 var(--space-6); }
+h2 { font: 700 var(--text-lg)/1.3 var(--font-title); margin: var(--space-8) 0 var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--color-line); }
+h3 { font-size: var(--text-base); color: var(--color-accent); margin: var(--space-6) 0 var(--space-2); }
+p, li { color: var(--color-text); }
+a { color: var(--color-accent); text-underline-offset: 0.2em; transition: color 150ms ease; }
+a:hover { color: #67E8F9; }
+a:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: var(--radius-1); }
+strong { color: #F8FAFC; }
+code { font: var(--text-sm) var(--font-mono); background: var(--color-surface-2); padding: 0.1em 0.4em; border-radius: var(--radius-1); }
+pre { margin: var(--space-4) 0; padding: var(--space-3) var(--space-4); overflow-x: auto; background: var(--color-surface);
+  border: 1px solid var(--color-line); border-radius: var(--radius-2); }
+pre code { background: none; padding: 0; font-size: var(--text-sm); line-height: 1.6; color: #CFFAFE; }
+blockquote { margin: var(--space-4) 0; padding: var(--space-3) var(--space-4); background: var(--color-accent-soft);
+  border-left: 3px solid var(--color-accent); border-radius: 0 var(--radius-2) var(--radius-2) 0; }
+blockquote p { margin: 0; }
+hr { display: none; }
+.table { overflow-x: auto; margin: var(--space-4) 0; border: 1px solid var(--color-line); border-radius: var(--radius-2); }
+table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+th, td { text-align: left; padding: var(--space-2) var(--space-3); vertical-align: top; }
+th { background: var(--color-surface-2); color: var(--color-muted); font-weight: 600; }
+tr + tr td { border-top: 1px solid var(--color-line); }
+td { background: var(--color-surface); }
+ol, ul { padding-left: var(--space-6); }
+footer { max-width: 52rem; margin: var(--space-8) auto 0; color: var(--color-muted); font-size: var(--text-sm); }
+@media (min-width: 48rem) { body { padding: var(--space-8) var(--space-6); } h1 { font-size: var(--text-2xl); } }
+@media print { html { background: #fff; color: #000; } h1, h2, h3, a, strong, p, li { color: #000; } td, th { background: #fff; } }
+</style>
+</head>
+<body>
+<main>
+<h1 id="guide-dutilisation-de-hopos-100-hopai">Guide d'utilisation de hopOS 1.0.0</h1>
+<blockquote>
+<p><strong>En bref</strong> : hopOS est un système pour tests d'intrusion autorisés, distribution indépendante basée sur Debian. Il ajoute un assistant vocal (hopAI), des applications graphiques pour chaque fonction de sécurité et un poste durci par défaut. Ce guide vous accompagne du premier démarrage aux usages avancés, sans ligne de commande obligatoire.</p>
+</blockquote>
+<p><strong>Sommaire</strong></p>
+<ol>
+<li><a href="#1-premier-demarrage">Premier démarrage</a></li>
+<li><a href="#2-le-bureau-et-les-raccourcis">Le bureau et les raccourcis</a></li>
+<li><a href="#3-le-centre-de-controle">Le Centre de contrôle</a></li>
+<li><a href="#4-hopai-lassistant">hopAI, l'assistant</a></li>
+<li><a href="#5-mener-une-mission-de-pentest">Mener une mission de pentest</a></li>
+<li><a href="#6-outils-reseau">Outils réseau : Radar, Arsenal, Sentinelle, Wi-Fi, Web, Trafic</a></li>
+<li><a href="#7-proteger-le-poste-bouclier">Protéger le poste : Bouclier</a></li>
+<li><a href="#8-rester-discret-anonymat">Rester discret : Anonymat</a></li>
+<li><a href="#9-ranger-ses-secrets-coffres">Ranger ses secrets : Coffres</a></li>
+<li><a href="#10-mettre-a-jour-hopos">Mettre à jour hopOS</a></li>
+<li><a href="#11-depannage">Dépannage</a></li>
+<li><a href="#12-cadre-legal-et-bonnes-pratiques">Cadre légal et bonnes pratiques</a></li>
+</ol>
+<hr>
+<h2 id="1-premier-demarrage">1. Premier démarrage</h2>
+<h3 id="live-usb-ou-installation">Live USB ou installation ?</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Pour quoi faire</th>
+<th>Ce qui est conservé</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Live</strong> (clé USB)</td>
+<td>Essayer, intervenir ponctuellement</td>
+<td>Rien : tout disparaît à l'extinction</td>
+</tr>
+<tr>
+<td><strong>Installé</strong></td>
+<td>Poste de travail au quotidien</td>
+<td>Tout, sur un disque <strong>chiffré</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Pour installer : au menu de démarrage, choisissez <strong>Installer hopOS</strong>, puis suivez l'installateur graphique. Choisissez un <strong>code de chiffrement long</strong> (une phrase de plusieurs mots) : il est demandé à chaque démarrage, et sans lui le disque est illisible, y compris pour vous.</p>
+<h3 id="lassistant-de-bienvenue">L'assistant de bienvenue</h3>
+<p>Au premier démarrage, une fenêtre vous propose quatre étapes, toutes facultatives et refaisables plus tard (menu → <strong>Bienvenue dans hopOS</strong>) :</p>
+<ol>
+<li><strong>Déverrouillage facial</strong> : votre visage déverrouille l'écran de session, jamais <code>sudo</code> ni le disque.</li>
+<li><strong>Connexion de hopAI</strong> à votre abonnement Claude.</li>
+<li><strong>Profil réseau</strong> : maison, public ou client (voir <a href="#8-rester-discret-anonymat">section 8</a>).</li>
+<li><strong>Première mission</strong> (voir <a href="#5-mener-une-mission-de-pentest">section 5</a>).</li>
+</ol>
+<blockquote>
+<p><strong>Mot de passe administrateur</strong> : certaines actions (pare-feu, mises à jour, profils réseau) demandent votre mot de passe dans une petite fenêtre. C'est normal : hopOS ne modifie jamais le système sans votre accord.</p>
+</blockquote>
+<hr>
+<h2 id="2-le-bureau-et-les-raccourcis">2. Le bureau et les raccourcis</h2>
+<p>Le bureau se compose de cinq zones :</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Zone</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Barre du haut</strong></td>
+<td><strong>hopOS</strong> (Centre de contrôle), <strong>Applications</strong>, <strong>Missions</strong>, <strong>Outils</strong> (outils de sécurité classés par étape d'attaque), puis les pastilles d'état, le son, la batterie et l'heure</td>
+</tr>
+<tr>
+<td><strong>Pastilles d'état</strong></td>
+<td><strong>Bleu</strong> : mission en cours. <strong>Vert</strong> : VPN connecté (et coupe-circuit). <strong>Rouge</strong> : sans VPN pendant une mission ou sur un réseau public. Un clic ouvre le Centre de contrôle</td>
+</tr>
+<tr>
+<td><strong>Cercle des applications</strong> (centre)</td>
+<td>Les applications hopOS tournent lentement autour du cercle : survolez pour lire le nom, cliquez pour ouvrir. Au clavier : flèches puis Entrée</td>
+</tr>
+<tr>
+<td><strong>Panneau d'état</strong> (à droite)</td>
+<td>Système, opérations, défense : <strong>vert</strong> = protégé, <strong>rouge</strong> = inactif ou exposé</td>
+</tr>
+<tr>
+<td><strong>Dock</strong> (en bas)</td>
+<td>Applications épinglées et fenêtres ouvertes ; le premier bouton affiche toutes les applications</td>
+</tr>
+</tbody>
+</table></div>
+<p>Appuyez sur <strong>Super</strong> pour afficher <strong>toutes les applications</strong> (hopOS, outils de sécurité et bureau) en plein écran : tapez quelques lettres pour filtrer, Entrée pour ouvrir, Super ou Échap pour fermer.</p>
+<p>Appuyez sur <strong>Ctrl + H</strong> à tout moment pour afficher l'aide-mémoire des raccourcis.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Raccourci</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Super</strong></td>
+<td>Toutes les applications</td>
+</tr>
+<tr>
+<td><strong>Ctrl + Alt + T</strong></td>
+<td>Terminal</td>
+</tr>
+<tr>
+<td><strong>Ctrl + Alt + L</strong></td>
+<td>Verrouiller l'écran</td>
+</tr>
+<tr>
+<td><strong>Super + Espace</strong></td>
+<td>Parler à hopAI (ou l'interrompre)</td>
+</tr>
+<tr>
+<td><strong>Super + Impr</strong></td>
+<td>Capture de preuve annotée (mission ouverte)</td>
+</tr>
+<tr>
+<td><strong>Super + M</strong> / <strong>Super + C</strong></td>
+<td>Mode mission (bleu) / mode calme (vert)</td>
+</tr>
+<tr>
+<td><strong>Super + Maj + Échap</strong></td>
+<td><strong>Bouton panique</strong></td>
+</tr>
+<tr>
+<td><strong>Ctrl + H</strong></td>
+<td>Aide-mémoire des raccourcis</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Les trois modes</strong> changent le fond d'écran et les couleurs du panneau d'état, pour savoir d'un coup d'œil où vous en êtes :</p>
+<ul>
+<li><strong>Calme</strong> (vert) : usage normal ;</li>
+<li><strong>Mission</strong> (bleu) : une mission est ouverte ;</li>
+<li><strong>Alerte</strong> (rouge) : après une panique ou une alerte de sécurité.</li>
+</ul>
+<p><strong>Poste mis à jour depuis une ancienne version ?</strong> Lancez <code>hopos-bureau</code> dans un terminal pour passer au nouveau bureau ; votre ancienne configuration est sauvegardée dans <code>~/.config/hopos/</code>.</p>
+<hr>
+<h2 id="3-le-centre-de-controle">3. Le Centre de contrôle</h2>
+<p>Menu → <strong>Centre de contrôle hopOS</strong>. C'est le point d'entrée de tout hopOS :</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Onglet</th>
+<th>Contenu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Applications</strong></td>
+<td>Toutes les applications hopOS, classées par usage : un clic pour lancer</td>
+</tr>
+<tr>
+<td><strong>Apparence</strong></td>
+<td>Mode calme / mission / alerte, <strong>mode présentation</strong>, sons, HUD</td>
+</tr>
+<tr>
+<td><strong>Mises à jour</strong></td>
+<td>Rechercher, tout mettre à jour (voir <a href="#10-mettre-a-jour-hopos">section 10</a>)</td>
+</tr>
+<tr>
+<td><strong>Accès et hopAI</strong></td>
+<td>Connexion de hopAI, enregistrement ou suppression du visage</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Mode présentation</strong> : avant un partage d'écran ou une démonstration, activez-le. Les adresses IP, MAC, noms d'hôtes et e-mails sont alors masqués partout (applications, HUD, terminal, hopAI).</p>
+</blockquote>
+<hr>
+<h2 id="4-hopai-lassistant">4. hopAI, l'assistant</h2>
+<p>hopAI répond à la voix et au texte, et connaît votre poste : état de sécurité, mission en cours, réseau.</p>
+<ul>
+<li><strong>Parler</strong> : dites « <strong>hopAI</strong>, … » ou appuyez sur <strong>Super + Espace</strong>. Pendant 8 secondes après une réponse, continuez sans redire « hopOS ».</li>
+<li><strong>Connexion</strong> : Centre de contrôle → <strong>Accès et hopAI</strong> → <strong>Se connecter</strong>. Le navigateur s'ouvre ; connectez-vous avec votre compte claude.ai (Pro ou Max), puis collez le jeton affiché. Aucune facturation à l'usage.</li>
+<li><strong>Nouvelle conversation</strong> : même onglet → <strong>Nouvelle conversation</strong>.</li>
+<li><strong>Sécurité</strong> : hopAI lit librement l'état du poste, mais <strong>toute commande qui modifie quelque chose vous est soumise</strong> avant exécution.</li>
+</ul>
+<blockquote>
+<p>Si hopAI indique « jeton expiré », reconnectez-vous depuis le Centre de contrôle (Anthropic peut révoquer un jeton après un changement de mot de passe).</p>
+</blockquote>
+<hr>
+<h2 id="5-mener-une-mission-de-pentest">5. Mener une mission de pentest</h2>
+<p>Application <strong>hopOS Missions</strong>. Une mission, c'est un <strong>coffre chiffré</strong> qui contient tout ce qui concerne un client, avec un <strong>périmètre</strong> et une <strong>fenêtre horaire</strong> autorisés. Arsenal, Radar et les scans planifiés <strong>refusent</strong> toute cible hors périmètre ou hors fenêtre.</p>
+<h3 id="creer-une-mission">Créer une mission</h3>
+<ol>
+<li>Onglet <strong>Mission</strong> → <strong>Nouvelle mission</strong>.</li>
+<li>Renseignez le nom (ex. <code>acme-2026-12</code>), le client, le <strong>périmètre</strong> (ex. <code>10.0.0.0/24, intranet.acme.fr</code>) et la fenêtre (début et fin, au format <code>AAAA-MM-JJ HH:MM</code>).</li>
+<li>Choisissez le <strong>mot de passe du coffre</strong> dans la fenêtre qui s'ouvre (deux fois).</li>
+</ol>
+<p>Le mode passe en bleu : la mission est <strong>active</strong>. Fermez-la en fin de journée (<strong>Fermer et chiffrer</strong>) ; rouvrez-la avec <strong>Activer</strong>.</p>
+<h3 id="au-quotidien">Au quotidien</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Onglet</th>
+<th>Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Hôtes</strong></td>
+<td>Une note horodatée par machine (« port 445 ouvert, SMBv1 actif… »)</td>
+</tr>
+<tr>
+<td><strong>Preuves</strong></td>
+<td><strong>Capturer</strong> (zone ou écran entier) : l'image est annotée (mission, date, poste) et son empreinte SHA-256 est consignée dans le journal infalsifiable</td>
+</tr>
+<tr>
+<td><strong>Identifiants</strong></td>
+<td>Comptes découverts. Les secrets ne sont <strong>jamais affichés</strong> : « Copier » les place 30 secondes dans le presse-papiers</td>
+</tr>
+<tr>
+<td><strong>Checklists</strong></td>
+<td>Méthodologies Web (OWASP), Active Directory, Wi-Fi, mobile, OSINT, à cocher au fil de l'eau</td>
+</tr>
+<tr>
+<td><strong>Opérations</strong></td>
+<td>Vérifier qu'une commande respecte le périmètre, planifier un scan dans la fenêtre, générer la carte du réseau, lancer un <strong>labo d'entraînement</strong></td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Labos d'entraînement</strong> (DVWA, Juice Shop, WebGoat) : applications volontairement vulnérables, isolées et accessibles <strong>uniquement depuis votre poste</strong> (127.0.0.1). Idéal pour s'exercer sans risque.</p>
+</blockquote>
+<hr>
+<h2 id="6-outils-reseau">6. Outils réseau</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Application</th>
+<th>Ce qu'elle fait</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Radar</strong></td>
+<td>Découvre les appareils du réseau, les cartographie et liste leurs vulnérabilités avec une note de A à E. Un audit est autorisé <strong>une fois par réseau</strong>, après confirmation</td>
+</tr>
+<tr>
+<td><strong>Arsenal</strong></td>
+<td>Console d'attaque graphique : énumération, force brute (Hydra), audit web (Nikto, Nuclei, gobuster, WPScan, sqlmap), mots de passe (John, hashcat). Chaque action est bornée au périmètre de la mission</td>
+</tr>
+<tr>
+<td><strong>Sentinelle</strong></td>
+<td>Surveillance défensive : usurpation ARP, faux serveur DHCP, scans, nouveaux appareils</td>
+</tr>
+<tr>
+<td><strong>Radar Wi-Fi</strong></td>
+<td>Audit passif des réseaux sans fil à portée (chiffrement, WPS, signal)</td>
+</tr>
+<tr>
+<td><strong>Radar Web</strong></td>
+<td>Audit non destructif d'un site : TLS, en-têtes de sécurité, fichiers exposés</td>
+</tr>
+<tr>
+<td><strong>Trafic</strong></td>
+<td>Analyseur de paquets (moteur Wireshark) avec filtres simples et statistiques</td>
+</tr>
+</tbody>
+</table></div>
+<p>Guides détaillés : <code>radar.md</code>, <code>arsenal.md</code> et <code>outils-reseau.md</code> dans <code>/usr/share/doc/hopos/</code>.</p>
+<hr>
+<h2 id="7-proteger-le-poste-bouclier">7. Protéger le poste : Bouclier</h2>
+<p>Application <strong>hopOS Bouclier</strong>.</p>
+<ul>
+<li><strong>État</strong> : toutes les protections (pare-feu, coupe-circuit, USBGuard, intégrité, antivirus…) en un coup d'œil, avec le <strong>bouton panique</strong>.</li>
+<li><strong>Bouton panique</strong> (ou <strong>Super + Maj + Échap</strong>) : vide le presse-papiers, ferme tous les coffres, purge les clés SSH/GPG, coupe le réseau et le Wi-Fi, verrouille l'écran. <strong>Rétablir le réseau</strong> remet la connexion. <strong>Panique + extinction</strong> éteint aussi le PC.</li>
+<li><strong>Coupe-circuit</strong> : bloque tout trafic hors VPN ou Tor. Si le tunnel tombe, rien ne sort en clair.</li>
+<li><strong>USB</strong> : les nouveaux périphériques sont <strong>bloqués</strong> jusqu'à autorisation (protection contre les clés piégées et faux claviers). Autorisez-les ici.</li>
+<li><strong>Surveillance</strong> : antivirus temps réel, verrouillage quand votre téléphone s'éloigne, <strong>journal infalsifiable</strong> (chaque entrée est liée à la précédente : une modification est détectable), et <strong>durcissement</strong> du système en un clic.</li>
+</ul>
+<hr>
+<h2 id="8-rester-discret-anonymat">8. Rester discret : Anonymat</h2>
+<p>Application <strong>hopOS Anonymat</strong>.</p>
+<h3 id="choisir-le-bon-profil-reseau">Choisir le bon profil réseau</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Profil</th>
+<th>Quand</th>
+<th>Effet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Maison</strong></td>
+<td>Réseau de confiance</td>
+<td>DNS chiffré, mises à jour actives</td>
+</tr>
+<tr>
+<td><strong>Public</strong></td>
+<td>Hôtel, gare, café</td>
+<td>Furtif + DNS chiffré + <strong>coupe-circuit VPN</strong></td>
+</tr>
+<tr>
+<td><strong>Client</strong></td>
+<td>Chez un client, en mission</td>
+<td>Furtif, DNS local, poste <strong>déguisé en PC Windows</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="vpn">VPN</h3>
+<p>Un VPN chiffre tout votre trafic jusqu'à un serveur de confiance : indispensable sur un Wi-Fi public.</p>
+<ol>
+<li>Procurez-vous un fichier de configuration : chez un <strong>fournisseur</strong> (Mullvad, Proton, IVPN…), ou sur <strong>votre propre serveur</strong> grâce au guide <a href="vpn-wireguard-serveur.html">Monter son serveur VPN WireGuard</a> (script d'installation fourni).</li>
+<li><strong>Anonymat → VPN</strong> : donnez un nom, puis <strong>Choisir un fichier</strong> (ou glissez-déposez un <code>.conf</code> WireGuard ou un <code>.ovpn</code> OpenVPN). Votre mot de passe est demandé une seule fois.</li>
+<li><strong>Connecter</strong> / <strong>Déconnecter</strong> à volonté, sans mot de passe.</li>
+<li>Activez <strong>Coupe-circuit automatique</strong> : dès que le VPN se connecte, tout trafic hors tunnel est bloqué ; si le VPN tombe, rien ne sort en clair.</li>
+<li>Vérifiez avec l'onglet <strong>Anti-fuite</strong>.</li>
+</ol>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Commande</th>
+<th>Effet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hopos vpn list</code></td>
+<td>Vos VPN et leur état</td>
+</tr>
+<tr>
+<td><code>sudo hopos vpn import --file fichier.conf --name maison</code></td>
+<td>Importer un VPN</td>
+</tr>
+<tr>
+<td><code>hopos vpn up maison</code> / <code>hopos vpn down maison</code></td>
+<td>Connecter / déconnecter</td>
+</tr>
+<tr>
+<td><code>sudo hopos vpn auto on</code></td>
+<td>Coupe-circuit automatique</td>
+</tr>
+<tr>
+<td><code>hopos vpn delete maison</code></td>
+<td>Supprimer un VPN</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>Par sécurité, hopOS <strong>refuse</strong> les fichiers OpenVPN qui demandent d'exécuter des programmes (<code>up</code>, <code>down</code>, <code>script-security</code>…) : un fichier piégé ne peut rien lancer sur votre poste.</p>
+</blockquote>
+<h3 id="les-autres-outils">Les autres outils</h3>
+<ul>
+<li><strong>Anti-fuite</strong> : vérifie IP, DNS, IPv6, adresse MAC, WebRTC, mDNS, nom d'hôte. Tout doit être vert avant une intervention sensible.</li>
+<li><strong>Identité</strong> : mode furtif, <strong>nouvelle identité</strong> (MAC + nom d'hôte) à la demande ou à intervalle régulier, déguisement en Windows / imprimante / iPhone / Linux.</li>
+<li><strong>Navigateur jetable</strong> : profil neuf en mémoire, détruit à la fermeture ; option <strong>via Tor</strong>.</li>
+<li><strong>Portail captif</strong> : se connecter au Wi-Fi d'un hôtel sans fuite vers des services tiers.</li>
+<li><strong>Métadonnées</strong> : <strong>glissez-déposez</strong> photos, PDF ou documents pour en retirer auteur, GPS, logiciel et dates avant de les envoyer.</li>
+</ul>
+<hr>
+<h2 id="9-ranger-ses-secrets-coffres">9. Ranger ses secrets : Coffres</h2>
+<p>Application <strong>hopOS Coffres</strong>. Un coffre est un dossier <strong>chiffré</strong> (AES-256-GCM).</p>
+<ol>
+<li><strong>Créer</strong> : donnez un nom, puis un mot de passe long.</li>
+<li><strong>Ouvrir</strong> : le dossier apparaît dans <code>~/Missions/&lt;nom&gt;</code> ; <strong>Parcourir</strong> l'ouvre dans le gestionnaire de fichiers.</li>
+<li><strong>Fermer</strong> : le contenu redevient illisible. Les coffres se ferment aussi <strong>seuls après 60 minutes</strong> d'inactivité, et lors d'une panique.</li>
+<li><strong>Détruire</strong> : irréversible. Il faut retaper le nom du coffre ; même avec le mot de passe, le contenu devient alors irrécupérable.</li>
+</ol>
+<blockquote>
+<p><strong>Sans mot de passe, aucune récupération n'est possible.</strong> Notez-le dans un gestionnaire de mots de passe.</p>
+</blockquote>
+<hr>
+<h2 id="10-mettre-a-jour-hopos">10. Mettre à jour hopOS</h2>
+<blockquote>
+<p><strong>À retenir</strong> : une seule action met <strong>tout</strong> à jour, en sécurité : Centre de contrôle → <strong>Mises à jour</strong> → <strong>Tout mettre à jour</strong>, ou <code>sudo hopos update</code> dans un terminal. Faites-le <strong>au moins une fois par semaine</strong>, hors mission, PC branché.</p>
+</blockquote>
+<h3 id="ce-qui-est-mis-a-jour">Ce qui est mis à jour</h3>
+<p><code>hopos update</code> enchaîne 7 étapes, toujours dans cet ordre :</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Étape</th>
+<th>Contenu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Contrôle d'intégrité <strong>avant</strong></td>
+<td>AIDE vérifie qu'aucun fichier système n'a été modifié à votre insu. En cas d'anomalie, la mise à jour s'arrête</td>
+</tr>
+<tr>
+<td>2. Système et outils</td>
+<td>Noyau, bureau, outils de sécurité Debian, <strong>outils hopos-outils</strong> (Metasploit, Burp Suite, nuclei…) <strong>et applications hopOS</strong> (<code>hopos-*</code>)</td>
+</tr>
+<tr>
+<td>3. Claude Code</td>
+<td>Le moteur de hopAI</td>
+</tr>
+<tr>
+<td>4. Outils OSINT</td>
+<td>Outils Python installés hors dépôts (Sherlock, Maigret, Holehe…)</td>
+</tr>
+<tr>
+<td>5. Antivirus</td>
+<td>Nouvelles signatures ClamAV</td>
+</tr>
+<tr>
+<td>6. Outils GitHub</td>
+<td>Nouvelles versions <strong>signalées</strong> seulement (OpenSnitch, PhoneInfoga…) : elles ne sont jamais installées sans vérification de leur empreinte</td>
+</tr>
+<tr>
+<td>7. Nouvelle base d'intégrité</td>
+<td>Recalculée après la mise à jour, pour éviter les fausses alertes</td>
+</tr>
+</tbody>
+</table></div>
+<p>Un <strong>rapport</strong> s'affiche à la fin, et une notification indique si un redémarrage est nécessaire.</p>
+<h3 id="avec-linterface-graphique">Avec l'interface graphique</h3>
+<ol>
+<li>Menu → <strong>Centre de contrôle hopOS</strong> → onglet <strong>Mises à jour</strong>.</li>
+<li><strong>Rechercher</strong> : nombre de mises à jour disponibles, dont celles de <strong>sécurité</strong>, date de la dernière mise à jour et versions des outils GitHub. Rien n'est modifié.</li>
+<li><strong>Tout mettre à jour</strong> : saisissez votre mot de passe. La progression s'affiche en direct ; vous pouvez fermer la fenêtre, la mise à jour continue.</li>
+<li>Si le rapport indique <strong>Redémarrage : NÉCESSAIRE</strong>, redémarrez dès que possible.</li>
+</ol>
+<h3 id="en-ligne-de-commande">En ligne de commande</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Commande</th>
+<th>Effet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hopos update --check</code></td>
+<td>Voir ce qui est disponible (lecture seule, sans mot de passe)</td>
+</tr>
+<tr>
+<td><code>sudo hopos update</code></td>
+<td><strong>Tout mettre à jour</strong> (méthode recommandée)</td>
+</tr>
+<tr>
+<td><code>sudo hopos update --force</code></td>
+<td>Mettre à jour malgré une mission ouverte ou le profil client (voir plus bas)</td>
+</tr>
+<tr>
+<td><code>sudo hopos update --skip-aide</code></td>
+<td>Sans contrôle d'intégrité préalable : <strong>déconseillé</strong>, uniquement si AIDE est en panne</td>
+</tr>
+<tr>
+<td><code>apt list --upgradable</code></td>
+<td>Liste détaillée des paquets à mettre à jour</td>
+</tr>
+<tr>
+<td><code>dpkg -l 'hopos-*'</code></td>
+<td>Versions installées des applications hopOS</td>
+</tr>
+<tr>
+<td><code>apt policy hopos-applications</code></td>
+<td>Version installée et version disponible d'un paquet hopOS</td>
+</tr>
+<tr>
+<td><code>sudo apt update &amp;&amp; sudo apt install --only-upgrade 'hopos-*'</code></td>
+<td>Mettre à jour <strong>seulement</strong> les applications hopOS (rapide)</td>
+</tr>
+<tr>
+<td><code>ls -l /var/lib/hopos/last-update</code></td>
+<td>Date de la dernière mise à jour complète (date affichée du fichier)</td>
+</tr>
+<tr>
+<td><code>[ -f /var/run/reboot-required ] &amp;&amp; echo "Redémarrage nécessaire"</code></td>
+<td>Savoir s'il faut redémarrer</td>
+</tr>
+<tr>
+<td><code>sudo tail -n 20 /var/log/hopos/journal.jsonl</code></td>
+<td>Historique des mises à jour (début, fin, rapport) dans le journal infalsifiable</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>Préférez toujours <code>sudo hopos update</code> à un simple <code>sudo apt upgrade</code> : il ajoute le contrôle d'intégrité, l'assistant, l'antivirus, les outils hors dépôts et la nouvelle base d'intégrité.</p>
+</blockquote>
+<h3 id="dou-viennent-les-mises-a-jour">D'où viennent les mises à jour</h3>
+<ul>
+<li><strong>Système et outils</strong> : dépôts officiels de Debian, signés par Debian (dont les mises à jour de sécurité). Les outils hors Debian viennent de leurs auteurs, à des versions et empreintes fixées par le paquet signé <code>hopos-outils</code> ; Metasploit et Kismet viennent des dépôts signés de leurs éditeurs.</li>
+<li><strong>Applications hopOS</strong> : dépôt public <strong>signé</strong> <a href="https://billy71-hope.github.io/hopos-updates">https://billy71-hope.github.io/hopos-updates</a>. Empreinte de sa clé : <code>D9F6 7454 5EE7 8C28 298E 161B 6D85 B2BB A5AC 95D6</code>.</li>
+<li>Ce dépôt est <strong>limité aux paquets <code>hopos-*</code></strong> (<code>/etc/apt/preferences.d/hopos</code>) : même compromis, il ne pourrait pas remplacer un composant du système (noyau, <code>sudo</code>, SSH…).</li>
+<li>Après chaque mise à jour, l'identité hopOS (logo, thèmes, écran de démarrage) est <strong>réappliquée automatiquement</strong>.</li>
+</ul>
+<h3 id="quand-et-comment">Quand et comment</h3>
+<ul>
+<li><strong>Fréquence</strong> : une fois par semaine au minimum ; <strong>immédiatement</strong> si « Rechercher » signale des mises à jour de sécurité. Le HUD affiche un rappel après <strong>7 jours</strong> sans mise à jour.</li>
+<li><strong>Durée</strong> : de quelques minutes à plus d'une heure (surtout lors d'un nouveau noyau ou d'une grosse mise à jour d'outils).</li>
+<li><strong>Conditions</strong> : PC <strong>branché</strong>, connexion stable, au moins <strong>10 Go libres</strong> (<code>df -h /</code>).</li>
+<li><strong>Pendant une mission ou en profil client, les mises à jour sont bloquées</strong> : le trafic vers les serveurs de mise à jour peut révéler votre présence sur le réseau du client. Mettez à jour chez vous (profil <strong>maison</strong>), ou forcez en connaissance de cause.</li>
+</ul>
+<h3 id="mode-live-cle-usb">Mode live (clé USB)</h3>
+<p>En mode live, <strong>tout est effacé à l'extinction</strong>, mises à jour comprises. Pour garder un système à jour, <strong>installez hopOS</strong> sur le disque, ou recréez la clé avec une ISO récente.</p>
+<h3 id="si-une-mise-a-jour-pose-probleme">Si une mise à jour pose problème</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Message ou situation</th>
+<th>Que faire</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>« Mise à jour bloquée (profil client / mission) »</td>
+<td>Passez en profil <strong>maison</strong> (application Anonymat) ou utilisez <code>--force</code></td>
+</tr>
+<tr>
+<td>AIDE signale des <strong>fichiers modifiés</strong></td>
+<td>Lisez la liste. Si les modifications viennent de vous (installation, configuration), relancez <code>sudo hopos update</code> <strong>dans un terminal</strong> et confirmez. Sinon, n'allez pas plus loin et examinez le poste : c'est peut-être une compromission</td>
+</tr>
+<tr>
+<td>« Impossible de verrouiller /var/lib/dpkg »</td>
+<td>Une autre installation est en cours : attendez qu'elle se termine, puis relancez</td>
+</tr>
+<tr>
+<td>« dpkg a été interrompu » (coupure pendant la mise à jour)</td>
+<td><code>sudo dpkg --configure -a</code>, puis <code>sudo hopos update</code></td>
+</tr>
+<tr>
+<td>Paquets « cassés » ou dépendances non satisfaites</td>
+<td><code>sudo apt -f install</code>, puis <code>sudo hopos update</code></td>
+</tr>
+<tr>
+<td>Erreur de <strong>signature</strong> (<code>NO_PUBKEY</code>, <code>EXPKEYSIG</code>)</td>
+<td>Ne contournez <strong>jamais</strong> la vérification. Vérifiez la date du PC (<code>date</code>), puis réinstallez la clé : <code>sudo apt install --reinstall hopos-identite</code></td>
+</tr>
+<tr>
+<td>« Espace disque insuffisant »</td>
+<td><code>sudo apt clean</code>, videz la corbeille et les téléchargements, puis relancez</td>
+</tr>
+<tr>
+<td>Plus de réseau</td>
+<td>Vérifiez le coupe-circuit (Bouclier) et le profil réseau (Anonymat)</td>
+</tr>
+<tr>
+<td>Le système ne démarre plus après un nouveau noyau</td>
+<td>Au menu de démarrage, <strong>Options avancées</strong> → choisissez le noyau précédent</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="11-depannage">11. Dépannage</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Problème</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>« Autorisation annulée »</td>
+<td>La fenêtre de mot de passe a été fermée : relancez l'action</td>
+</tr>
+<tr>
+<td>Plus de réseau après une panique</td>
+<td>Bouclier → <strong>Rétablir le réseau</strong></td>
+</tr>
+<tr>
+<td>Plus de réseau après la déconnexion du VPN</td>
+<td>C'est le coupe-circuit qui vous protège : reconnectez le VPN, ou Bouclier → <strong>Coupe-circuit</strong> → <strong>Désactiver</strong></td>
+</tr>
+<tr>
+<td>Le VPN ne se connecte pas</td>
+<td>Vérifiez que le serveur est joignable (port UDP ouvert) ; voir le dépannage du <a href="vpn-wireguard-serveur.html#10-depannage">guide du serveur WireGuard</a></td>
+</tr>
+<tr>
+<td>Plus de réseau en profil <strong>public</strong></td>
+<td>Le coupe-circuit bloque tout tant que le VPN n'est pas connecté : connectez le VPN, ou passez en profil <strong>maison</strong></td>
+</tr>
+<tr>
+<td>Une clé USB n'est pas reconnue</td>
+<td>Bouclier → <strong>USB</strong> → <strong>Autoriser</strong></td>
+</tr>
+<tr>
+<td>« Aucune mission ouverte »</td>
+<td>Missions → <strong>Activer</strong> la mission (mot de passe du coffre)</td>
+</tr>
+<tr>
+<td>hopAI ne répond plus</td>
+<td>Centre de contrôle → <strong>Accès et hopAI</strong> → vérifiez l'état, reconnectez-vous</td>
+</tr>
+<tr>
+<td>Le visage n'est plus reconnu</td>
+<td>Centre de contrôle → <strong>Supprimer</strong>, puis <strong>Enregistrer mon visage</strong> sous un bon éclairage</td>
+</tr>
+<tr>
+<td>Mise à jour impossible</td>
+<td>Voir <a href="#si-une-mise-a-jour-pose-probleme">Si une mise à jour pose problème</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Toutes les fonctions existent aussi en ligne de commande : <code>hopos --help</code>.</p>
+<hr>
+<h2 id="12-cadre-legal-et-bonnes-pratiques">12. Cadre légal et bonnes pratiques</h2>
+<ul>
+<li><strong>N'auditez que ce que vous êtes autorisé à auditer</strong>, par écrit (contrat, lettre de mission). Un test d'intrusion sans autorisation est un délit.</li>
+<li>Renseignez <strong>toujours</strong> un périmètre et une fenêtre précis : hopOS vous protège des erreurs de cible, pas des oublis contractuels.</li>
+<li><strong>Fermez</strong> vos missions et coffres en fin de journée, et <strong>activez le mode présentation</strong> avant tout partage d'écran.</li>
+<li>Sauvegardez vos coffres (fichiers chiffrés de <code>~/Missions/.coffres</code>) sur un support externe.</li>
+<li>Mettez à jour <strong>au moins une fois par semaine</strong>, hors mission.</li>
+</ul>
+<hr>
+<p><strong>Pour aller plus loin</strong> : la documentation complète se trouve dans <code>/usr/share/doc/hopos/</code> (<code>README.md</code>, <code>guide-hopos.md</code>, <code>radar.md</code>, <code>arsenal.md</code>, <code>outils-reseau.md</code>, <code>vpn-wireguard-serveur.html</code>). Bonne utilisation de hopOS !</p>
+</main>
+<footer>hopOS 1.0.0 · guide hors ligne · /usr/share/doc/hopos/guide-utilisateur.html</footer>
+</body>
+</html>

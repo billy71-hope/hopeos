@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Centre de contrôle hopOS
+GenericName=Applications et réglages hopOS
+Comment=Lanceur de toutes les applications hopOS, apparence, mises à jour, déverrouillage facial et hopAI
+Exec=hopos-centre
+Icon=org.hopos.Centre
+Terminal=false
+Categories=Settings;System;
+Keywords=centre;controle;hopos;applications;mises a jour;update;visage;hopai;apparence;
+StartupNotify=true

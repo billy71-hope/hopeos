@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Installer hopOS
+Name[fr]=Installer hopOS
+GenericName=Installateur hopOS
+Exec=calamares-install-debian
+Comment=Installer hopOS sur le disque dur
+Comment[fr]=Installer hopOS sur le disque dur
+Keywords=calamares;système;installer;installation;hopos;installateur;install;disque;
+Icon=install-debian
+Terminal=false
+Categories=Qt;System;
+StartupWMClass=calamares
+StartupNotify=true

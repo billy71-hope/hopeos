@@ -1,0 +1,40 @@
+// Étapes d'installation : une vraie séquence, d'où la numérotation.
+.steps {
+  list-style: none;
+  counter-reset: step;
+  display: grid;
+  gap: var(--space-12);
+
+  &__item {
+    counter-increment: step;
+    display: grid;
+    gap: var(--space-4);
+
+    @include from(lg) {
+      grid-template-columns: 3rem minmax(0, 1fr);
+      column-gap: var(--space-6);
+    }
+
+    &::before {
+      content: counter(step);
+      display: grid;
+      place-items: center;
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 50%;
+      background: var(--color-blue-tint);
+      color: var(--color-blue);
+      font-weight: 600;
+
+      @include from(lg) { grid-row: span 3; }
+    }
+  }
+
+  &__body {
+    display: grid;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  &__title { font-size: var(--font-size-md); }
+}

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=hopOS Coffres
+GenericName=Dossiers chiffrés
+Comment=Créer, ouvrir, fermer et détruire des dossiers chiffrés (AES-256-GCM)
+Exec=hopos-coffres
+Icon=org.hopos.Coffres
+Terminal=false
+Categories=Security;Utility;
+Keywords=coffre;vault;chiffrement;gocryptfs;dossier;secret;
+StartupNotify=true

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=hopOS Arsenal
+GenericName=Console d'attaque (pentest)
+Comment=Énumération, force brute, audit web et cassage de mots de passe, bornés au périmètre de la mission
+Exec=hopos-arsenal
+Icon=org.hopos.Arsenal
+Terminal=false
+Categories=Network;Security;System;
+Keywords=pentest;attaque;hydra;bruteforce;force brute;exploit;nmap;nuclei;nikto;sqlmap;arsenal;
+StartupNotify=true

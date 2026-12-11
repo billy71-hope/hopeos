@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Panique
+Comment=Verrouille, coupe le réseau, ferme les coffres (Super+Maj+Échap)
+Exec=hopos panic
+Icon=hopos
+Categories=System;Security;

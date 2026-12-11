@@ -1,0 +1,67 @@
+#!/bin/sh
+# hopos-gnome-theme — habille l'écran de connexion GNOME (GDM) et l'écran de verrouillage aux couleurs
+# de hopOS. Le thème d'origine de GNOME Shell est mis de côté (dpkg-divert) et une copie modifiée est
+# générée : fond bleu nuit avec les courbes hopOS, bouton bleu hopOS. Rejoué après chaque mise à jour
+# (hook APT) : si GNOME Shell change, le thème hopOS est régénéré à partir de la nouvelle version.
+set -eu
+[ "$(id -u)" -eq 0 ] || { echo "hopos-gnome-theme : à lancer en root." >&2; exit 1; }
+
+F=/usr/share/gnome-shell/gnome-shell-theme.gresource
+ORIG="$F.base"
+CSS=/usr/share/hopos/gnome/hopos-shell.css
+FOND=/usr/share/hopos/gnome/connexion.svg
+ETAT=/var/lib/hopos/gnome-theme.empreinte
+
+case "${1:-}" in
+	--retirer)
+		if [ "$(dpkg-divert --truename "$F")" = "$ORIG" ]; then
+			rm -f "$F"
+			dpkg-divert --quiet --package hopos-gnome --rename --remove "$F"
+		fi
+		rm -f "$ETAT"
+		exit 0 ;;
+esac
+
+# Rien à faire sans GNOME Shell ou sans les outils de compilation des ressources
+[ -f "$F" ] || [ -f "$ORIG" ] || exit 0
+command -v glib-compile-resources >/dev/null 2>&1 || exit 0
+command -v gresource >/dev/null 2>&1 || exit 0
+command -v rsvg-convert >/dev/null 2>&1 || exit 0
+
+if [ "$(dpkg-divert --truename "$F")" != "$ORIG" ]; then
+	dpkg-divert --quiet --package hopos-gnome --rename --divert "$ORIG" --add "$F"
+fi
+[ -f "$ORIG" ] || exit 0
+
+# Déjà à jour ? (même thème d'origine, mêmes fichiers hopOS)
+EMP=$(cat "$ORIG" "$CSS" "$FOND" "$0" | sha256sum | cut -d' ' -f1)
+if [ -f "$F" ] && [ -f "$ETAT" ] && [ "$(cat "$ETAT")" = "$EMP" ]; then
+	exit 0
+fi
+
+T=$(mktemp -d)
+trap 'rm -rf "$T"' EXIT
+mkdir -p "$T/src"
+{
+	echo '<?xml version="1.0" encoding="UTF-8"?>'
+	echo '<gresources><gresource prefix="/">'
+	gresource list "$ORIG" | while read -r res; do
+		dest="$T/src${res}"
+		mkdir -p "$(dirname "$dest")"
+		gresource extract "$ORIG" "$res" > "$dest"
+		case "$res" in
+			*/gnome-shell-light.css|*/gnome-shell-dark.css|*/gnome-shell.css) cat "$CSS" >> "$dest" ;;
+		esac
+		echo "<file>${res#/}</file>"
+	done
+	rsvg-convert -w 1920 -h 1080 -o "$T/src/org/gnome/shell/theme/hopos-connexion.png" "$FOND"
+	echo '<file>org/gnome/shell/theme/hopos-connexion.png</file>'
+	echo '</gresource></gresources>'
+} > "$T/theme.xml"
+
+glib-compile-resources --sourcedir="$T/src" --target="$T/theme.gresource" "$T/theme.xml"
+install -m 0644 "$T/theme.gresource" "$F.tmp"
+mv -f "$F.tmp" "$F"
+install -d -m 0755 "$(dirname "$ETAT")"
+echo "$EMP" > "$ETAT"
+[ "${1:-}" = "--silencieux" ] || echo "Thème de connexion hopOS appliqué (effet au prochain démarrage de session)."

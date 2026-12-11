@@ -1,0 +1,21 @@
+{
+  "DefaultBrowserSettingEnabled": true,
+  "HardwareAccelerationModeEnabled": false,
+  "BuiltInDnsClientEnabled": false,
+  "MetricsReportingEnabled": false,
+  "UrlKeyedAnonymizedDataCollectionEnabled": false,
+  "BackgroundModeEnabled": false,
+  "PromotionalTabsEnabled": false,
+  "DnsOverHttpsMode": "off",
+  "WebRtcIPHandling": "default_public_interface_only",
+  "BookmarkBarEnabled": true,
+  "ManagedBookmarks": [
+    { "toplevel_name": "hopOS" },
+    { "name": "Guide hopOS", "url": "https://billy71-hope.github.io/hopos/" },
+    { "name": "OWASP Top 10", "url": "https://owasp.org/www-project-top-ten/" },
+    { "name": "NVD (CVE)", "url": "https://nvd.nist.gov/vuln/search" },
+    { "name": "Exploit-DB", "url": "https://www.exploit-db.com/" },
+    { "name": "GTFOBins", "url": "https://gtfobins.github.io/" },
+    { "name": "CyberChef", "url": "https://gchq.github.io/CyberChef/" }
+  ]
+}

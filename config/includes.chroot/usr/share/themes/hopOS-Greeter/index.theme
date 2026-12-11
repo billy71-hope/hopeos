@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=hopOS-Greeter
+Comment=Écran de connexion hopOS (basé sur Kali-Dark)
+
+[X-GNOME-Metatheme]
+GtkTheme=hopOS-Greeter

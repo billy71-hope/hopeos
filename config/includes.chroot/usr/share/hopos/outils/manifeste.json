@@ -1,0 +1,583 @@
+{
+ "format": 1,
+ "outils": [
+  {
+   "id": "nuclei",
+   "nom": "Nuclei",
+   "cat": "vuln",
+   "desc": "Scanner de vulnérabilités à modèles",
+   "type": "github",
+   "repo": "projectdiscovery/nuclei",
+   "asset": "nuclei_.*_linux_amd64\\.zip$",
+   "archive": "zip",
+   "binaires": {
+    "nuclei": "nuclei"
+   },
+   "version": "v3.11.1",
+   "url": "https://github.com/projectdiscovery/nuclei/releases/download/v3.11.1/nuclei_3.11.1_linux_amd64.zip",
+   "sha256": "ea63d4ae232808cd7c6bc00d0142428e231fab59dae01042246097d195835ab6",
+   "nom_fichier": "nuclei_3.11.1_linux_amd64.zip"
+  },
+  {
+   "id": "httpx",
+   "nom": "httpx (ProjectDiscovery)",
+   "cat": "reco",
+   "desc": "Sondage HTTP massif",
+   "type": "github",
+   "repo": "projectdiscovery/httpx",
+   "asset": "httpx_.*_linux_amd64\\.zip$",
+   "archive": "zip",
+   "binaires": {
+    "httpx": "httpx-toolkit"
+   },
+   "version": "v1.13.1",
+   "url": "https://github.com/projectdiscovery/httpx/releases/download/v1.13.1/httpx_1.13.1_linux_amd64.zip",
+   "sha256": "04c90929d8b20afec1ba859036beb86277cefa91e48adeff770137c9b37a9866",
+   "nom_fichier": "httpx_1.13.1_linux_amd64.zip"
+  },
+  {
+   "id": "subfinder",
+   "nom": "Subfinder",
+   "cat": "reco",
+   "desc": "Découverte passive de sous-domaines",
+   "type": "github",
+   "repo": "projectdiscovery/subfinder",
+   "asset": "subfinder_.*_linux_amd64\\.zip$",
+   "archive": "zip",
+   "binaires": {
+    "subfinder": "subfinder"
+   },
+   "version": "v2.17.0",
+   "url": "https://github.com/projectdiscovery/subfinder/releases/download/v2.17.0/subfinder_2.17.0_linux_amd64.zip",
+   "sha256": "a39c3e5c7a26ef3c430915c4d6cbf7716a00f26769a75e9405aba796142eba37",
+   "nom_fichier": "subfinder_2.17.0_linux_amd64.zip"
+  },
+  {
+   "id": "katana",
+   "nom": "Katana",
+   "cat": "web",
+   "desc": "Exploration de sites web",
+   "type": "github",
+   "repo": "projectdiscovery/katana",
+   "asset": "katana_.*_linux_amd64\\.zip$",
+   "archive": "zip",
+   "binaires": {
+    "katana": "katana"
+   },
+   "version": "v1.9.0",
+   "url": "https://github.com/projectdiscovery/katana/releases/download/v1.9.0/katana_1.9.0_linux_amd64.zip",
+   "sha256": "143281b738bfc745469447930529c085ac84122cf5c94ed25ed54542f1a8f59f",
+   "nom_fichier": "katana_1.9.0_linux_amd64.zip"
+  },
+  {
+   "id": "naabu",
+   "nom": "Naabu",
+   "cat": "reco",
+   "desc": "Scanner de ports rapide",
+   "type": "github",
+   "repo": "projectdiscovery/naabu",
+   "asset": "naabu_.*_linux_amd64\\.zip$",
+   "archive": "zip",
+   "binaires": {
+    "naabu": "naabu"
+   },
+   "version": "v2.8.0",
+   "url": "https://github.com/projectdiscovery/naabu/releases/download/v2.8.0/naabu_2.8.0_linux_amd64.zip",
+   "sha256": "6b93fd5d512fc571398cc1c3aae47afcd8573741a4cb9245ff6b30e88700b2e7",
+   "nom_fichier": "naabu_2.8.0_linux_amd64.zip"
+  },
+  {
+   "id": "dnsx",
+   "nom": "dnsx",
+   "cat": "reco",
+   "desc": "Résolution DNS massive",
+   "type": "github",
+   "repo": "projectdiscovery/dnsx",
+   "asset": "dnsx_.*_linux_amd64\\.zip$",
+   "archive": "zip",
+   "binaires": {
+    "dnsx": "dnsx"
+   },
+   "version": "v1.3.1",
+   "url": "https://github.com/projectdiscovery/dnsx/releases/download/v1.3.1/dnsx_1.3.1_linux_amd64.zip",
+   "sha256": "438b964653056dd51dcfe614b1a16f8bced3cc48a1d27bc07cc6fdf2ef2a9533",
+   "nom_fichier": "dnsx_1.3.1_linux_amd64.zip"
+  },
+  {
+   "id": "amass",
+   "nom": "Amass",
+   "cat": "reco",
+   "desc": "Cartographie de la surface d'attaque",
+   "type": "github",
+   "repo": "owasp-amass/amass",
+   "asset": "amass_linux_amd64\\.tar\\.gz$",
+   "archive": "tar.gz",
+   "binaires": {
+    "amass": "amass"
+   },
+   "version": "v5.1.3",
+   "url": "https://github.com/owasp-amass/amass/releases/download/v5.1.3/amass_linux_amd64.tar.gz",
+   "sha256": "4c12b725e4ce4981ece93a5e1566bd7391be1f349468856a79d31a43012ae201",
+   "nom_fichier": "amass_linux_amd64.tar.gz"
+  },
+  {
+   "id": "theharvester",
+   "nom": "theHarvester",
+   "cat": "reco",
+   "desc": "E-mails, noms et sous-domaines (OSINT)",
+   "type": "pipx-git",
+   "repo": "laramies/theHarvester",
+   "commande": "theHarvester",
+   "version": "4.11.1",
+   "commit": "fd832dee7936458a4f6e2029bf37ba6797228676",
+   "url": "https://github.com/laramies/theHarvester.git"
+  },
+  {
+   "id": "gowitness",
+   "nom": "gowitness",
+   "cat": "web",
+   "desc": "Captures d'écran de sites web",
+   "type": "github",
+   "repo": "sensepost/gowitness",
+   "asset": "gowitness-.*-linux-amd64$",
+   "archive": "brut",
+   "binaires": {
+    "*": "gowitness"
+   },
+   "version": "3.2.2",
+   "url": "https://github.com/sensepost/gowitness/releases/download/3.2.2/gowitness-3.2.2-linux-amd64",
+   "sha256": "063ac21063ec96992a9bd7216bf05b3e96afa01a05e1a908490a2b42f573a12a",
+   "nom_fichier": "gowitness-3.2.2-linux-amd64"
+  },
+  {
+   "id": "burpsuite",
+   "nom": "Burp Suite",
+   "cat": "web",
+   "desc": "Proxy d'interception et tests web",
+   "type": "burp",
+   "version": "2026.11.3",
+   "sha256": "6983437d0738ce532336133555b0b5ae8a4ce5068d69337e2705ed6e21ec802a",
+   "url": "https://portswigger.net/burp/releases/download?product=desktop&version=2026.11.3&type=Linux"
+  },
+  {
+   "id": "zaproxy",
+   "nom": "ZAP",
+   "cat": "web",
+   "desc": "Proxy d'interception et scanner web (OWASP)",
+   "type": "github",
+   "repo": "zaproxy/zaproxy",
+   "asset": "ZAP_[0-9.]+_Linux\\.tar\\.gz$",
+   "archive": "tar.gz",
+   "appli": {
+    "dossier": "/opt/zaproxy",
+    "lanceur": "zap.sh",
+    "commande": "zaproxy",
+    "graphique": true
+   },
+   "version": "v2.17.1",
+   "url": "https://github.com/zaproxy/zaproxy/releases/download/v2.17.1/ZAP_2.17.1_Linux.tar.gz",
+   "sha256": "422ef5424c291a6ed7154894e83df3f4e6fbad511465c0ceaf0fc47b0eb24a58",
+   "nom_fichier": "ZAP_2.17.1_Linux.tar.gz"
+  },
+  {
+   "id": "feroxbuster",
+   "nom": "feroxbuster",
+   "cat": "web",
+   "desc": "Recherche de contenu caché",
+   "type": "github",
+   "repo": "epi052/feroxbuster",
+   "asset": "^x86_64-linux-feroxbuster\\.tar\\.gz$",
+   "archive": "tar.gz",
+   "binaires": {
+    "feroxbuster": "feroxbuster"
+   },
+   "version": "v2.14.0",
+   "url": "https://github.com/epi052/feroxbuster/releases/download/v2.14.0/x86_64-linux-feroxbuster.tar.gz",
+   "sha256": "3ab2cefdb03af090bcf11c4b82bd85a7e8a2b4439237ac06993568eade28ee96",
+   "nom_fichier": "x86_64-linux-feroxbuster.tar.gz"
+  },
+  {
+   "id": "wpscan",
+   "nom": "WPScan",
+   "cat": "web",
+   "desc": "Audit de sites WordPress",
+   "type": "gem",
+   "gem": "wpscan",
+   "version": "4.2.1"
+  },
+  {
+   "id": "metasploit",
+   "nom": "Metasploit Framework",
+   "cat": "exploit",
+   "desc": "Cadre d'exploitation",
+   "type": "apt",
+   "paquet": "metasploit-framework",
+   "commande": "msfconsole",
+   "depot": {
+    "nom": "metasploit-framework",
+    "url": "https://downloads.metasploit.com/data/releases/metasploit-framework/apt",
+    "suite": "lucid",
+    "composants": "main",
+    "cle": "metasploit.asc",
+    "empreinte": "97B32012EA1176F053727A95C048F0B49DEEC457"
+   },
+   "version": "dépôt"
+  },
+  {
+   "id": "exploitdb",
+   "nom": "Exploit-DB (searchsploit)",
+   "cat": "exploit",
+   "desc": "Base d'exploits hors ligne",
+   "type": "git",
+   "url": "https://gitlab.com/exploit-database/exploitdb.git",
+   "gitlab": "exploit-database/exploitdb",
+   "branche": "main",
+   "dossier": "/opt/exploitdb",
+   "liens": {
+    "searchsploit": "searchsploit"
+   },
+   "version": "2026-12-09",
+   "commit": "65051032d6113cd9146404b1a9cfd9442c3fa0ba"
+  },
+  {
+   "id": "seclists",
+   "nom": "SecLists",
+   "cat": "mdp",
+   "desc": "Listes de mots, charges et identifiants",
+   "type": "git",
+   "url": "https://github.com/danielmiessler/SecLists.git",
+   "repo": "danielmiessler/SecLists",
+   "dossier": "/usr/share/seclists",
+   "version": "2026.2",
+   "commit": "145f1f45ba7bc5fd6b3966d3a79bf95654deb20e"
+  },
+  {
+   "id": "nth",
+   "nom": "Name-That-Hash",
+   "cat": "mdp",
+   "desc": "Identification de type d'empreinte",
+   "type": "pipx",
+   "pypi": "name-that-hash",
+   "commande": "nth",
+   "version": "1.11.0"
+  },
+  {
+   "id": "netexec",
+   "nom": "NetExec",
+   "cat": "interne",
+   "desc": "Audit des réseaux Windows (successeur de CrackMapExec)",
+   "type": "pipx-git",
+   "repo": "Pennyw0rth/NetExec",
+   "commande": "nxc",
+   "version": "v1.5.1",
+   "commit": "c7dc286ba65daf10402cdc470e531b84e6d3d911",
+   "url": "https://github.com/Pennyw0rth/NetExec.git"
+  },
+  {
+   "id": "impacket",
+   "nom": "Impacket",
+   "cat": "interne",
+   "desc": "Protocoles Windows (secretsdump, psexec…)",
+   "type": "pipx",
+   "pypi": "impacket",
+   "commande": "secretsdump.py",
+   "version": "0.13.1"
+  },
+  {
+   "id": "responder",
+   "nom": "Responder",
+   "cat": "interne",
+   "desc": "Empoisonnement LLMNR/NBT-NS/mDNS",
+   "type": "git",
+   "url": "https://github.com/lgandx/Responder.git",
+   "repo": "lgandx/Responder",
+   "branche": "master",
+   "dossier": "/opt/responder",
+   "venv": "requirements.txt",
+   "liens": {
+    "responder": "Responder.py"
+   },
+   "version": "2026-06-10",
+   "commit": "424fbe53d6a61824e3c7685fe5f69668721b821e"
+  },
+  {
+   "id": "evil-winrm",
+   "nom": "Evil-WinRM",
+   "cat": "interne",
+   "desc": "Shell WinRM pour tests d'intrusion",
+   "type": "gem",
+   "gem": "evil-winrm",
+   "version": "4.1"
+  },
+  {
+   "id": "bloodhound-python",
+   "nom": "BloodHound.py",
+   "cat": "interne",
+   "desc": "Collecte Active Directory pour BloodHound",
+   "type": "pipx",
+   "pypi": "bloodhound",
+   "commande": "bloodhound-python",
+   "version": "1.9.0"
+  },
+  {
+   "id": "certipy",
+   "nom": "Certipy",
+   "cat": "interne",
+   "desc": "Audit des services de certificats AD",
+   "type": "pipx",
+   "pypi": "certipy-ad",
+   "commande": "certipy",
+   "version": "5.1.0"
+  },
+  {
+   "id": "enum4linux-ng",
+   "nom": "enum4linux-ng",
+   "cat": "interne",
+   "desc": "Énumération SMB et Windows",
+   "type": "pipx-git",
+   "repo": "cddmp/enum4linux-ng",
+   "commande": "enum4linux-ng",
+   "version": "v1.3.10",
+   "commit": "f34e7bb3bc2bcd10267a7257fb3658154434ccf4",
+   "url": "https://github.com/cddmp/enum4linux-ng.git"
+  },
+  {
+   "id": "mitm6",
+   "nom": "mitm6",
+   "cat": "interne",
+   "desc": "Attaque IPv6 sur réseaux Windows",
+   "type": "pipx",
+   "pypi": "mitm6",
+   "commande": "mitm6",
+   "version": "0.3.0"
+  },
+  {
+   "id": "coercer",
+   "nom": "Coercer",
+   "cat": "interne",
+   "desc": "Coercition d'authentification Windows",
+   "type": "pipx",
+   "pypi": "coercer",
+   "commande": "Coercer",
+   "version": "2.4.3"
+  },
+  {
+   "id": "kerbrute",
+   "nom": "Kerbrute",
+   "cat": "interne",
+   "desc": "Énumération Kerberos",
+   "type": "github",
+   "repo": "ropnop/kerbrute",
+   "asset": "^kerbrute_linux_amd64$",
+   "archive": "brut",
+   "binaires": {
+    "*": "kerbrute"
+   },
+   "version": "v1.0.3",
+   "url": "https://github.com/ropnop/kerbrute/releases/download/v1.0.3/kerbrute_linux_amd64",
+   "sha256": "710a9d2653c8bd3689e451778dab9daec0de4c4c75f900788ccf23ef254b122a",
+   "nom_fichier": "kerbrute_linux_amd64"
+  },
+  {
+   "id": "chisel",
+   "nom": "Chisel",
+   "cat": "trafic",
+   "desc": "Tunnels TCP/UDP sur HTTP",
+   "type": "github",
+   "repo": "jpillora/chisel",
+   "asset": "chisel_.*_linux_amd64\\.deb$",
+   "archive": "deb",
+   "version": "v1.12.0",
+   "url": "https://github.com/jpillora/chisel/releases/download/v1.12.0/chisel_1.12.0_linux_amd64.deb",
+   "sha256": "e0e84b4eefcc99b82836794eb4aa6ec2915445ee1655c84d20711966d54a97a0",
+   "nom_fichier": "chisel_1.12.0_linux_amd64.deb"
+  },
+  {
+   "id": "ligolo-ng",
+   "nom": "Ligolo-ng",
+   "cat": "trafic",
+   "desc": "Pivot réseau par interface TUN",
+   "type": "github",
+   "repo": "nicocha30/ligolo-ng",
+   "asset": "ligolo-ng_proxy_.*_linux_amd64\\.tar\\.gz$",
+   "archive": "tar.gz",
+   "binaires": {
+    "proxy": "ligolo-proxy"
+   },
+   "version": "v0.9.3",
+   "url": "https://github.com/nicocha30/ligolo-ng/releases/download/v0.9.3/ligolo-ng_proxy_0.9.3_linux_amd64.tar.gz",
+   "sha256": "751ba2694dc001ad4c3ea5fba8445cb5c5cc54638f592cf7d073d6aefa8a2a9a",
+   "nom_fichier": "ligolo-ng_proxy_0.9.3_linux_amd64.tar.gz"
+  },
+  {
+   "id": "pspy",
+   "nom": "pspy",
+   "cat": "exploit",
+   "desc": "Surveillance de processus sans droits root (à transférer)",
+   "type": "github",
+   "repo": "DominicBreuker/pspy",
+   "asset": "^pspy64$",
+   "archive": "fichier",
+   "fichier": "/usr/share/hopos-outils/pspy/pspy64",
+   "version": "v1.2.1",
+   "url": "https://github.com/DominicBreuker/pspy/releases/download/v1.2.1/pspy64",
+   "sha256": "c93f29a5cc1347bdb90e14a12424e6469c8cfea9a20b800bc249755f0043a3bb",
+   "nom_fichier": "pspy64"
+  },
+  {
+   "id": "linpeas",
+   "nom": "LinPEAS",
+   "cat": "exploit",
+   "desc": "Recherche d'élévation de privilèges Linux (à transférer)",
+   "type": "github",
+   "repo": "peass-ng/PEASS-ng",
+   "asset": "^linpeas\\.sh$",
+   "archive": "fichier",
+   "fichier": "/usr/share/hopos-outils/peass/linpeas.sh",
+   "version": "20261207-948540be",
+   "url": "https://github.com/peass-ng/PEASS-ng/releases/download/20261207-948540be/linpeas.sh",
+   "sha256": "ae49c7569ca1733ff21ce3112b82e2d8f57e758d352252608314f8988a7989e8",
+   "nom_fichier": "linpeas.sh"
+  },
+  {
+   "id": "winpeas",
+   "nom": "WinPEAS",
+   "cat": "exploit",
+   "desc": "Recherche d'élévation de privilèges Windows (à transférer)",
+   "type": "github",
+   "repo": "peass-ng/PEASS-ng",
+   "asset": "^winPEASany\\.exe$",
+   "archive": "fichier",
+   "fichier": "/usr/share/hopos-outils/peass/winPEASany.exe",
+   "version": "20261207-948540be",
+   "url": "https://github.com/peass-ng/PEASS-ng/releases/download/20261207-948540be/winPEASany.exe",
+   "sha256": "41e0f968f139527c08c8ccae3b59719a7878e770185d9af7ad6eab5e38764861",
+   "nom_fichier": "winPEASany.exe"
+  },
+  {
+   "id": "mitmproxy",
+   "nom": "mitmproxy",
+   "cat": "trafic",
+   "desc": "Proxy d'interception HTTPS interactif",
+   "type": "pipx",
+   "pypi": "mitmproxy",
+   "commande": "mitmproxy",
+   "version": "12.3.1"
+  },
+  {
+   "id": "ghidra",
+   "nom": "Ghidra",
+   "cat": "forensique",
+   "desc": "Rétro-ingénierie de binaires (NSA)",
+   "type": "github",
+   "repo": "NationalSecurityAgency/ghidra",
+   "asset": "ghidra_.*_PUBLIC_.*\\.zip$",
+   "archive": "zip",
+   "appli": {
+    "dossier": "/opt/ghidra",
+    "lanceur": "ghidraRun",
+    "commande": "ghidra",
+    "graphique": true
+   },
+   "version": "Ghidra_12.2_build",
+   "url": "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip",
+   "sha256": "2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67",
+   "nom_fichier": "ghidra_12.2_PUBLIC_20261016.zip"
+  },
+  {
+   "id": "radare2",
+   "nom": "radare2",
+   "cat": "forensique",
+   "desc": "Rétro-ingénierie en ligne de commande",
+   "type": "github",
+   "repo": "radareorg/radare2",
+   "asset": "^radare2_.*_amd64\\.deb$",
+   "archive": "deb",
+   "version": "6.2.6",
+   "url": "https://github.com/radareorg/radare2/releases/download/6.2.6/radare2_6.2.6_amd64.deb",
+   "sha256": "0dddf90e217e38a6a658881b9ec7e217198487c75b7f82a332b3cbd30834636f",
+   "nom_fichier": "radare2_6.2.6_amd64.deb"
+  },
+  {
+   "id": "jadx",
+   "nom": "JADX",
+   "cat": "forensique",
+   "desc": "Décompilation d'applications Android",
+   "type": "github",
+   "repo": "skylot/jadx",
+   "asset": "^jadx-[0-9.]+\\.zip$",
+   "archive": "zip",
+   "appli": {
+    "dossier": "/opt/jadx",
+    "lanceur": "bin/jadx-gui",
+    "commande": "jadx-gui",
+    "graphique": true,
+    "autres": {
+     "jadx": "bin/jadx"
+    }
+   },
+   "version": "v1.5.7",
+   "url": "https://github.com/skylot/jadx/releases/download/v1.5.7/jadx-1.5.7.zip",
+   "sha256": "1755e4242ade71a077438723689f404079592ec7764a3a0572f98fef94ebcbf3",
+   "nom_fichier": "jadx-1.5.7.zip"
+  },
+  {
+   "id": "volatility3",
+   "nom": "Volatility 3",
+   "cat": "forensique",
+   "desc": "Analyse de mémoire vive",
+   "type": "pipx",
+   "pypi": "volatility3",
+   "commande": "vol",
+   "version": "2.28.2"
+  },
+  {
+   "id": "trufflehog",
+   "nom": "TruffleHog",
+   "cat": "forensique",
+   "desc": "Recherche de secrets dans le code",
+   "type": "github",
+   "repo": "trufflesecurity/trufflehog",
+   "asset": "trufflehog_.*_linux_amd64\\.tar\\.gz$",
+   "archive": "tar.gz",
+   "binaires": {
+    "trufflehog": "trufflehog"
+   },
+   "version": "v3.100.1",
+   "url": "https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.1/trufflehog_3.100.1_linux_amd64.tar.gz",
+   "sha256": "b2460688116f29ce33f1afe16d14fef3fa3db928e74ba55a6c9fed392c60ad69",
+   "nom_fichier": "trufflehog_3.100.1_linux_amd64.tar.gz"
+  },
+  {
+   "id": "gef",
+   "nom": "GEF",
+   "cat": "forensique",
+   "desc": "Extension de GDB pour l'exploitation",
+   "type": "gh-brut",
+   "repo": "hugsy/gef",
+   "chemin": "gef.py",
+   "fichier": "/usr/share/hopos-outils/gef/gef.py",
+   "version": "2026.01",
+   "url": "https://raw.githubusercontent.com/hugsy/gef/2026.01/gef.py",
+   "sha256": "04cdfe961f1e9151933d32cf6b548d9e6a76a1aef8b27c020c575b8d4264ed20"
+  },
+  {
+   "id": "kismet",
+   "nom": "Kismet",
+   "cat": "sansfil",
+   "desc": "Détection et analyse sans fil",
+   "type": "apt",
+   "paquet": "kismet",
+   "commande": "kismet",
+   "depot": {
+    "nom": "kismet",
+    "url": "https://www.kismetwireless.net/repos/apt/release/trixie",
+    "suite": "trixie",
+    "composants": "main",
+    "cle": "kismet.asc",
+    "empreinte": "ADA09A0E9B80ACCCE8FE6BB65345B8BF43403B93"
+   },
+   "version": "dépôt"
+  }
+ ]
+}

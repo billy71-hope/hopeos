@@ -1,0 +1,95 @@
+// Le seul moment fort de la page : les courbes de niveau du fond d'écran hopOS.
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding-block: var(--space-4) var(--space-12);
+
+  @include from(lg) { padding-block: var(--space-16) var(--space-24); }
+
+  &__art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 70% 50%;
+    z-index: 0;
+    opacity: 0.45;
+
+    @include from(lg) {
+      left: auto;
+      width: 62%;
+      opacity: 1;
+      object-position: 62% 50%;
+    }
+  }
+
+  // Voile clair à gauche : le texte reste lisible au-dessus des courbes.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: rgba(247, 249, 251, 0.6);
+
+    @include from(lg) {
+      background: linear-gradient(90deg, var(--color-paper) 0%, var(--color-paper) 50%, rgba(247, 249, 251, 0) 82%);
+    }
+  }
+
+  > :not(.hero__art) { position: relative; z-index: 2; }
+
+  &__content { max-width: 40rem; padding-top: var(--space-8); }
+
+  &__title {
+    font-size: var(--font-size-2xl);
+    letter-spacing: -0.02em;
+  }
+
+  &__logo {
+    display: block;
+    width: 100%;
+    max-width: 18rem;
+    height: auto;
+
+    @include from(lg) { max-width: 24rem; }
+  }
+
+  &__version {
+    display: block;
+    margin-top: var(--space-2);
+    font-size: var(--font-size-lg);
+    font-weight: 500;
+    color: var(--color-green);
+    letter-spacing: 0;
+  }
+
+  &__lead {
+    margin-top: var(--space-6);
+    font-size: var(--font-size-md);
+    color: var(--color-ink-muted);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-8);
+
+    .button { flex: 1 1 100%; justify-content: center; }
+
+    @include from(md) {
+      .button { flex: 0 0 auto; }
+    }
+  }
+
+  &__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    margin-top: var(--space-6);
+    list-style: none;
+    font-size: var(--font-size-sm);
+    color: var(--color-ink-muted);
+  }
+}

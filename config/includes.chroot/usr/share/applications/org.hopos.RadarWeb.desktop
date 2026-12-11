@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=hopOS Radar Web
+GenericName=Audit de site web
+Comment=Sécurité d'un site autorisé : TLS, en-têtes, cookies, fichiers exposés, technologies vulnérables
+Exec=hopos-web
+Icon=org.hopos.RadarWeb
+Terminal=false
+Categories=Network;Security;
+Keywords=web;site;owasp;tls;https;headers;audit;vulnérabilités;radar;
+StartupNotify=true

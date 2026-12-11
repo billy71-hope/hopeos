@@ -1,0 +1,3 @@
+#!/bin/sh
+# hopos-arsenal — hopOS Arsenal (console d'attaque pour pentest autorisé)
+exec /usr/bin/python3 -I -c 'import sys; sys.path.insert(0, "/usr/local/lib/hopos"); from radar.gui.arsenal_app import main; sys.exit(main())' "$@"

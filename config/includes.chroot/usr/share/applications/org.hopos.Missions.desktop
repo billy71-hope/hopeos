@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=hopOS Missions
+GenericName=Missions de pentest
+Comment=Périmètre, notes par hôte, preuves, identifiants, checklists et scans planifiés dans un coffre chiffré
+Exec=hopos-missions
+Icon=org.hopos.Missions
+Terminal=false
+Categories=Security;Network;Utility;
+Keywords=mission;pentest;perimetre;scope;preuve;checklist;identifiants;rapport;
+StartupNotify=true

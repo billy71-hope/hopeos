@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Assistant hopOS
+Comment=Visage, connexion Claude, profil réseau, mission
+Exec=hopos-welcome
+Icon=hopos
+Categories=System;Settings;

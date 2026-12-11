@@ -1,0 +1,58 @@
+#!/bin/sh
+# hopOS 1.0.0 — configuration live-build (base Debian 13 « trixie », amd64)
+set -e
+
+# Miroirs officiels Debian (CDN) ; mises à jour de sécurité depuis security.debian.org
+MIRROR="http://deb.debian.org/debian"
+SECURITY="http://security.debian.org/debian-security"
+
+# Construction rapide (sudo ./build.sh --rapide) : compression zstd au lieu de xz (bien plus rapide,
+# ISO un peu plus grosse) et une seule somme de contrôle interne (md5, exigée par l'installateur).
+# Le noyau de hopOS lit les images zstd.
+if [ "${HOPOS_RAPIDE:-0}" = 1 ]; then
+	set -- --chroot-squashfs-compression-type zstd --chroot-squashfs-compression-level 3 --checksums md5 "$@"
+else
+	set -- --chroot-squashfs-compression-type xz --checksums sha256 "$@"
+fi
+
+lb config noauto \
+	--mode debian \
+	--distribution trixie \
+	--parent-distribution trixie \
+	--parent-debian-installer-distribution trixie \
+	--debian-installer-distribution trixie \
+	--architecture amd64 \
+	--archive-areas "main contrib non-free non-free-firmware" \
+	--debootstrap-options "--keyring=/usr/share/keyrings/debian-archive-keyring.gpg" \
+	--keyring-packages debian-archive-keyring \
+	--mirror-bootstrap "$MIRROR" \
+	--mirror-chroot "$MIRROR" \
+	--mirror-chroot-security "$SECURITY" \
+	--mirror-binary "http://deb.debian.org/debian" \
+	--mirror-binary-security "$SECURITY" \
+	--mirror-debian-installer "$MIRROR" \
+	--security true \
+	--updates true \
+	--backports false \
+	--source false \
+	--linux-packages linux-image \
+	--binary-images iso-hybrid \
+	--bootloaders "grub-efi syslinux" \
+	--firmware-chroot true \
+	--firmware-binary true \
+	--debian-installer none \
+	--debian-installer-gui true \
+	--iso-application "hopOS" \
+	--iso-publisher "hopOS Project" \
+	--iso-volume "hopOS 1.0.0" \
+	--image-name "hopOS-1.0.0" \
+	--apt-recommends true \
+	--memtest none \
+	--bootappend-install "net.ifnames=0" \
+	--bootappend-live "boot=live components quiet splash noeject net.ifnames=0 locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Africa/Abidjan username=hopos user-fullname=hopOS hostname=hopos" \
+	"${@}"
+
+# Édition (complète ou légère) : relue par live-build à chaque étape pour les listes de paquets
+# (blocs « #if HOPOS_EDITION complete »). Définie par build.sh (--leger).
+sed -i '/^LB_HOPOS_EDITION=/d' config/common
+echo "LB_HOPOS_EDITION=\"${LB_HOPOS_EDITION:-complete}\"" >> config/common

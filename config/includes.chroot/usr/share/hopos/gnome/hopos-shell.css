@@ -1,0 +1,119 @@
+
+/* ===== hopOS : écran de connexion (GDM) et de verrouillage, fond blanc =====
+   Palette hopOS : papier #F7F9FB, encre #14202B, bleu #1D5FD1, vert #12804F, rouge #B42318.
+   Ajouté à la fin des feuilles de GNOME Shell (et des réglages Kali) : les règles !important
+   reprennent la main sur celles de Kali, qui supposent un fond sombre. */
+
+#lockDialogGroup {
+  background: #F7F9FB url(resource:///org/gnome/shell/theme/hopos-connexion.png);
+  background-size: cover;
+  background-position: center; }
+
+/* Textes : encre sur papier */
+.login-dialog,
+.unlock-dialog,
+.unlock-dialog-clock,
+.login-dialog .user-widget .user-widget-label,
+.unlock-dialog .user-widget .user-widget-label,
+.login-dialog-not-listed-label,
+.login-dialog-auth-list-item-title,
+.login-dialog-auth-list-item-subtitle,
+.login-dialog-banner,
+.login-dialog-message,
+.login-dialog-message-hint,
+.unlock-dialog-notification-label,
+.unlock-dialog-notification-count-text {
+  color: #14202B !important; }
+
+.unlock-dialog-clock .unlock-dialog-clock-hint {
+  color: #3A4654 !important;
+  background-color: rgba(20, 32, 43, 0.06) !important; }
+
+.login-dialog-message.login-dialog-message-warning,
+.login-dialog-message.login-dialog-message-error,
+.login-dialog-message-warning,
+.login-dialog-message-error {
+  color: #B42318 !important; }
+
+/* Avatar de l'utilisateur */
+.login-dialog .user-widget .user-icon,
+.unlock-dialog .user-widget .user-icon {
+  background-color: #E8F0FC !important;
+  color: #1D5FD1 !important; }
+
+/* Barre du haut (heure, réseau, batterie, extinction) */
+#panel.unlock-screen,
+#panel.login-screen {
+  background-color: transparent !important; }
+#panel.unlock-screen .panel-button,
+#panel.login-screen .panel-button {
+  color: #14202B !important; }
+#panel.unlock-screen .panel-button:hover,
+#panel.login-screen .panel-button:hover,
+#panel.unlock-screen .panel-button:focus,
+#panel.login-screen .panel-button:focus {
+  box-shadow: inset 0 0 0 100px rgba(20, 32, 43, 0.08) !important; }
+
+/* Champ du mot de passe et boutons secondaires : blancs, bordure grise */
+.login-dialog .login-dialog-prompt-entry,
+.login-dialog .login-dialog-prompt-entry:hover,
+.login-dialog .login-dialog-prompt-entry:insensitive,
+.unlock-dialog .login-dialog-prompt-entry,
+.unlock-dialog .login-dialog-prompt-entry:hover,
+.unlock-dialog .login-dialog-prompt-entry:insensitive,
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item,
+.login-dialog-button.cancel-button,
+.login-dialog-button.switch-user-button,
+.login-dialog-button.login-dialog-session-list-button,
+.login-dialog-button.a11y-button,
+.login-dialog-button.login-dialog-auth-menu-button,
+.login-dialog-not-listed-button {
+  background-color: #FFFFFF !important;
+  color: #14202B !important;
+  border: 1px solid #C9D1DB !important;
+  box-shadow: none !important; }
+
+.login-dialog .login-dialog-prompt-entry:focus,
+.unlock-dialog .login-dialog-prompt-entry:focus,
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:focus,
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:selected,
+.login-dialog-not-listed-button:focus,
+.login-dialog-not-listed-button:hover,
+.login-dialog-button.cancel-button:hover,
+.login-dialog-button.switch-user-button:hover,
+.login-dialog-button.login-dialog-session-list-button:hover,
+.login-dialog-button.a11y-button:hover {
+  background-color: #FFFFFF !important;
+  color: #14202B !important;
+  border: 1px solid #1D5FD1 !important;
+  box-shadow: inset 0 0 0 1px #1D5FD1 !important; }
+
+.login-dialog .login-dialog-prompt-entry StLabel.hint-text,
+.unlock-dialog .login-dialog-prompt-entry StLabel.hint-text {
+  color: #5A6270 !important; }
+
+.login-dialog .login-dialog-prompt-entry,
+.unlock-dialog .login-dialog-prompt-entry {
+  selection-background-color: rgba(29, 95, 209, 0.25);
+  selected-color: #14202B; }
+
+/* Bouton principal (« Se connecter », « Déverrouiller ») : bleu hopOS */
+.login-dialog .button.default,
+.unlock-dialog .button.default,
+.login-dialog .login-button,
+.unlock-dialog .login-button {
+  background-color: #1D5FD1 !important;
+  color: #FFFFFF !important; }
+.login-dialog .button.default:hover,
+.unlock-dialog .button.default:hover,
+.login-dialog .login-button:hover,
+.unlock-dialog .login-button:hover {
+  background-color: #2A6CE0 !important; }
+.login-dialog .button.default:active,
+.unlock-dialog .button.default:active,
+.login-dialog .login-button:active,
+.unlock-dialog .login-button:active {
+  background-color: #184FB0 !important; }
+
+.login-dialog-logo-bin {
+  padding: 32px 0; }

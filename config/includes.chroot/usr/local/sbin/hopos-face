@@ -1,0 +1,3 @@
+#!/bin/sh
+# hopOS — déverrouillage facial (écran / session uniquement). Voir : hopos-face --help
+exec /usr/bin/python3 -I /usr/local/lib/hopos-face/hopos_face.py "$@"

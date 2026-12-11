@@ -1,0 +1,137 @@
+#!/usr/bin/python3 -I
+"""hopos-gui-admin — passerelle root des applications graphiques hopOS.
+
+Lancé uniquement par `pkexec` (règle polkit org.hopos.gui-admin). N'exécute qu'une liste
+FERMÉE d'actions, avec des arguments validés un par un, jamais de shell. L'utilisateur
+concerné est toujours celui qui a appelé pkexec (PKEXEC_UID), jamais un nom fourni en argument.
+"""
+
+from __future__ import annotations
+
+import os
+import pwd
+import re
+import sys
+
+HOPOS = "/usr/local/bin/hopos"
+HARDEN = "/usr/local/sbin/hopos-harden"
+STEALTH = "/usr/local/sbin/hopos-stealth"
+FACE = "/usr/local/sbin/hopos-face"
+
+TOKEN = re.compile(r"^(--)?[A-Za-z0-9][A-Za-z0-9:._/-]{0,63}$")
+ENDPOINT = re.compile(r"^[A-Za-z0-9.-]{1,253}:\d{1,5}(/(udp|tcp))?$")
+MAC = re.compile(r"^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$")
+INTERVAL = re.compile(r"^\d{1,3}(min|h)$")
+
+# commande hopos → (sous-actions autorisées, options sans valeur autorisées, validateur d'argument libre)
+HOPOS_RULES: dict[str, tuple[set[str], set[str], re.Pattern | None]] = {
+    "killswitch": ({"on", "off", "block"}, {"--tor", "--lan"}, None),
+    "profile": ({"client", "maison", "public"}, set(), None),
+    "disguise": ({"windows", "imprimante", "iphone", "linux"}, set(), None),
+    "dns": ({"chiffre", "local"}, set(), None),
+    "rotate": ({"now", "enable", "disable"}, set(), INTERVAL),
+    "lab": ({"start", "stop", "status"}, set(), re.compile(r"^(dvwa|juiceshop|webgoat)$")),
+    "usb": ({"list", "allow", "block"}, set(), re.compile(r"^\d{1,6}$")),
+    "proximity": ({"enable", "disable"}, set(), MAC),
+    "fss-setup": (set(), set(), None),
+    "update": (set(), {"--force", "--skip-aide"}, None),
+}
+
+
+def die(msg: str) -> None:
+    print(f"✘ {msg}", file=sys.stderr)
+    sys.exit(2)
+
+
+def caller() -> pwd.struct_passwd:
+    uid = os.environ.get("PKEXEC_UID", "")
+    if os.geteuid() != 0 or not uid.isdigit():
+        die("À lancer uniquement via pkexec depuis une application hopOS.")
+    try:
+        user = pwd.getpwuid(int(uid))
+    except KeyError:
+        die("Utilisateur appelant inconnu.")
+    if user.pw_uid == 0:
+        die("Refusé : l'appelant doit être un compte utilisateur.")
+    return user
+
+
+VPN_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$")
+
+
+def check_vpn(args: list[str]) -> list[str]:
+    """vpn import --file - --name N [--type T] (fichier lu sur l'entrée standard) · vpn auto on|off."""
+    if args[:2] == ["vpn", "auto"] and len(args) == 3 and args[2] in ("on", "off"):
+        return [HOPOS, *args]
+    if args[:4] == ["vpn", "import", "--file", "-"] and len(args) in (6, 8) and args[4] == "--name" \
+            and VPN_NAME.fullmatch(args[5]) and (len(args) == 6 or (args[6] == "--type"
+                                                                  and args[7] in ("wireguard", "openvpn"))):
+        return [HOPOS, *args]
+    die("Action VPN non autorisée.")
+    return []
+
+
+def check_hopos(args: list[str]) -> list[str]:
+    if args[:1] == ["vpn"]:
+        return check_vpn(args)
+    if args[:1] == ["--json"]:
+        return [HOPOS, "--json", *check_hopos(args[1:])[1:]]
+    if not args or args[0] not in HOPOS_RULES:
+        die("Commande hopos non autorisée depuis l'interface.")
+    cmd, rest = args[0], args[1:]
+    actions, flags, free = HOPOS_RULES[cmd]
+    out = [cmd]
+    if actions:
+        if not rest or rest[0] not in actions:
+            die(f"Action invalide pour {cmd}.")
+        out.append(rest.pop(0))
+    while rest:
+        tok = rest.pop(0)
+        if tok in flags:
+            out.append(tok)
+        elif tok == "--endpoint" and cmd in ("killswitch", "profile") and rest and ENDPOINT.fullmatch(rest[0]):
+            out += [tok, rest.pop(0)]
+        elif free is not None and free.fullmatch(tok) and len(out) == 2:
+            out.append(tok)
+        else:
+            die(f"Argument refusé : {tok[:40]!r}")
+    return [HOPOS, *out]
+
+
+def build(argv: list[str], user: pwd.struct_passwd) -> list[str]:
+    if not argv:
+        die("Aucune action.")
+    tool, args = argv[0], argv[1:]
+    if not all(TOKEN.fullmatch(a) or (a == "-" and argv[1:3] == ["vpn", "import"]) for a in argv):
+        die("Caractères non autorisés dans les arguments.")
+    if tool == "hopos":
+        return check_hopos(args)
+    if tool == "harden" and not args:
+        return [HARDEN]
+    if tool == "stealth" and len(args) == 1 and args[0] in ("on", "off", "rotate"):
+        return [STEALTH, args[0]]
+    if tool == "face" and len(args) == 1 and args[0] in ("enroll", "test", "remove", "status"):
+        # L'utilisateur est imposé : on ne peut enrôler ou supprimer que SON propre visage.
+        return [FACE, args[0]] + ([user.pw_name] if args[0] != "status" else [])
+    die("Action non autorisée depuis l'interface.")
+    return []
+
+
+def main() -> None:
+    user = caller()
+    cmd = build(sys.argv[1:], user)
+    env = {
+        "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "LANG": os.environ.get("LANG", "fr_FR.UTF-8"),
+        "HOME": "/root",
+        # `hopos` retrouve l'utilisateur réel (chemins, journal, coffres) comme sous sudo
+        "SUDO_USER": user.pw_name,
+        "SUDO_UID": str(user.pw_uid),
+        "PYTHONUNBUFFERED": "1",
+        "DEBIAN_FRONTEND": "noninteractive",
+    }
+    os.execve(cmd[0], cmd, env)
+
+
+if __name__ == "__main__":
+    main()

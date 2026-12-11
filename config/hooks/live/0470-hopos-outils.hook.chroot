@@ -1,0 +1,19 @@
+#!/bin/sh
+# hopOS — outils de sécurité absents de Debian, depuis leurs sources officielles (versions figées,
+# empreintes SHA-256 vérifiées : voir /usr/share/hopos/outils/manifeste.json).
+# Un outil injoignable n'arrête pas la construction ; une empreinte invalide, si.
+set -u
+# Édition légère : outils installés après l'installation (hopos-outils-debian, hopos-outils).
+if [ "$(cat /etc/hopos/edition 2>/dev/null)" = legere ]; then
+	echo "hopOS (édition légère) : outils hors Debian non intégrés à l'ISO."
+	exit 0
+fi
+code=0
+hopos-outils installer || code=$?
+if [ "$code" = 2 ]; then
+	echo "ERREUR : un téléchargement d'outil a une empreinte invalide, construction arrêtée." >&2
+	exit 1
+fi
+[ "$code" = 0 ] || echo "AVERTISSEMENT : certains outils n'ont pas pu être installés (voir ci-dessus) ; « sudo hopos-outils installer » les reprendra." >&2
+hopos-outils liste
+exit 0

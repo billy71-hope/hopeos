@@ -1,0 +1,49 @@
+# hopOS — thème du menu de démarrage (système installé)
+title-text: ""
+desktop-image: "background.png"
+desktop-image-scale-method: "crop"
+desktop-color: "#F7F9FB"
+message-color: "#B42318"
+terminal-left: "0"
+terminal-top: "0"
+terminal-width: "100%"
+terminal-height: "100%"
+
++ boot_menu {
+	left = 30%
+	top = 50%
+	width = 40%
+	height = 36%
+	item_color = "#14202B"
+	selected_item_color = "#1D5FD1"
+	selected_item_pixmap_style = "select_*.png"
+	item_height = 32
+	item_padding = 14
+	item_spacing = 8
+	icon_width = 0
+	icon_height = 0
+	item_icon_space = 0
+	scrollbar = false
+}
+
++ progress_bar {
+	id = "__timeout__"
+	left = 30%
+	width = 40%
+	top = 88%
+	height = 18
+	fg_color = "#A7DABF"
+	bg_color = "#E6F4ED"
+	border_color = "#E6F4ED"
+	text_color = "#14202B"
+	text = "Démarrage dans %d s"
+}
+
++ label {
+	top = 94%
+	left = 0
+	width = 100%
+	align = "center"
+	color = "#475569"
+	text = "Entrée : démarrer   ·   E : modifier   ·   C : console"
+}

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Son d'accueil hopOS
+Exec=hopos sound welcome
+X-GNOME-Autostart-Delay=2
+NoDisplay=true

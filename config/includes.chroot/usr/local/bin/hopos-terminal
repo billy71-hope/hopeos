@@ -1,0 +1,32 @@
+#!/bin/sh
+# hopos-terminal — ouvre un terminal quel que soit le bureau (GNOME ou XFCE).
+# Usage : hopos-terminal [--titre TITRE] [--garder] [-- commande arguments…]
+#   --garder : attend Entrée avant de fermer, pour lire le résultat.
+set -eu
+TITRE="hopOS"
+GARDER=0
+while [ $# -gt 0 ]; do
+	case "$1" in
+		--titre) TITRE="${2:-hopOS}"; shift 2 ;;
+		--garder) GARDER=1; shift ;;
+		--) shift; break ;;
+		*) break ;;
+	esac
+done
+if [ $# -gt 0 ] && [ "$GARDER" = 1 ]; then
+	set -- sh -c '"$@"; echo; printf "Entrée pour fermer. "; read -r _' hopos-terminal "$@"
+fi
+case "${XDG_CURRENT_DESKTOP:-}" in
+	*XFCE*) PREF=xfce4-terminal ;;
+	*) PREF=gnome-terminal ;;
+esac
+for t in "$PREF" gnome-terminal ptyxis xfce4-terminal x-terminal-emulator; do
+	command -v "$t" >/dev/null 2>&1 || continue
+	case "$t" in
+		xfce4-terminal) [ $# -gt 0 ] && exec xfce4-terminal --title="$TITRE" -x "$@"; exec xfce4-terminal --title="$TITRE" ;;
+		gnome-terminal|ptyxis) [ $# -gt 0 ] && exec "$t" -- "$@"; exec "$t" ;;
+		*) [ $# -gt 0 ] && exec "$t" -e "$@"; exec "$t" ;;
+	esac
+done
+echo "hopos-terminal : aucun terminal trouvé." >&2
+exit 1

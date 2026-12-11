@@ -1,0 +1,66 @@
+#!/bin/sh
+# hopOS — installation de l'assistant hopAI (venv isolé + modèles vocaux hors ligne)
+set -eu
+
+# Pré-téléchargements (./precharger-extras.sh) : utilisés en priorité, sinon Internet.
+EXTRAS=/var/cache/hopos-extras
+[ -x "$EXTRAS/bin/curl" ] && PATH="$EXTRAS/bin:$PATH" && export PATH
+local_first() { # commande pip/pipx : paquets Python locaux d'abord, sinon l'index en ligne
+	if [ -d "$EXTRAS/wheels" ]; then PIP_NO_INDEX=1 PIP_FIND_LINKS="$EXTRAS/wheels" "$@" || "$@"; else "$@"; fi
+}
+
+hopAI=/opt/hopai
+# Nettoyage d'un ancien assistant « nova » laissé par une image précédente (rebuild incrémental).
+rm -rf /opt/nova /usr/local/bin/nova \
+	/usr/share/applications/nova.desktop \
+	/usr/share/icons/hicolor/scalable/apps/nova.svg
+MODELS=$hopAI/models
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+
+# Téléchargement HTTPS avec vérification d'empreinte SHA-256
+fetch() { # url destination sha256
+	curl -fsSL --retry 5 --retry-delay 3 -C - -o "$2" "$1"
+	echo "$3  $2" | sha256sum -c -
+}
+
+echo "hopAI: environnement Python"
+python3 -m venv --system-site-packages "$hopAI/venv"
+local_first "$hopAI/venv/bin/pip" install --no-cache-dir --upgrade pip
+local_first "$hopAI/venv/bin/pip" install --no-cache-dir "$hopAI/src"
+ln -sf "$hopAI/venv/bin/hopai" /usr/local/bin/hopai
+
+echo "hopAI: voix de synthèse (Piper, fr_FR siwis)"
+mkdir -p "$MODELS/piper"
+BASE=https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium
+fetch "$BASE/fr_FR-siwis-medium.onnx" "$MODELS/piper/fr_FR-siwis-medium.onnx" \
+	b1d946fd68d0347155fa59bce0a018924abbef3c1561181db45ca463d83963ef
+fetch "$BASE/fr_FR-siwis-medium.onnx.json" "$MODELS/piper/fr_FR-siwis-medium.onnx.json" \
+	3b3efdbcdcae930c40d8255527170ec5c87bf05e510b67f53d75fd028df40f43
+
+echo "hopAI: reconnaissance vocale (Vosk, small-fr)"
+curl -fsSL --retry 5 --retry-delay 3 -o "$TMP/vosk.zip" \
+	https://alphacephei.com/vosk/models/vosk-model-small-fr-0.22.zip
+unzip -tq "$TMP/vosk.zip"
+unzip -q "$TMP/vosk.zip" -d "$TMP"
+rm -rf "$MODELS/vosk-fr"
+mv "$TMP/vosk-model-small-fr-0.22" "$MODELS/vosk-fr"
+
+echo "hopAI: police Orbitron (SIL OFL)"
+mkdir -p /usr/share/fonts/truetype/orbitron
+if curl -fsSL --retry 3 -o /usr/share/fonts/truetype/orbitron/Orbitron.ttf \
+	"https://github.com/google/fonts/raw/main/ofl/orbitron/Orbitron%5Bwght%5D.ttf"; then
+	curl -fsSL -o /usr/share/fonts/truetype/orbitron/OFL.txt \
+		"https://raw.githubusercontent.com/google/fonts/main/ofl/orbitron/OFL.txt" || true
+	fc-cache -f >/dev/null 2>&1 || true
+else
+	echo "hopAI: AVERTISSEMENT — Orbitron indisponible, repli sur Inter" >&2
+	rm -f /usr/share/fonts/truetype/orbitron/Orbitron.ttf
+fi
+
+# Lecture seule pour tous, écriture root uniquement
+chown -R root:root "$hopAI"
+chmod -R u=rwX,go=rX "$hopAI"
+
+# Vérification : le paquet s'importe
+"$hopAI/venv/bin/python" -I -c "import hopai.app, hopai.brain, hopai.tools, hopai.voice, hopai.mcp_server; print('hopAI OK')"

@@ -1,0 +1,30 @@
+#!/bin/sh
+# hopOS Radar — service d'audit réseau + interface graphique.
+set -eu
+
+chmod 0755 /usr/local/sbin/hopos-radard /usr/local/bin/hopos-radar /usr/local/bin/hopos-sentinelle \
+	/usr/local/bin/hopos-wifi /usr/local/bin/hopos-web /usr/local/bin/hopos-trafic /usr/local/bin/hopos-arsenal
+chown -R root:root /usr/local/lib/hopos/radar
+chmod -R go=rX /usr/local/lib/hopos/radar
+chmod 0644 /etc/systemd/system/hopos-radar.service
+
+# Vérifie que le code se charge (erreur de syntaxe = build en échec, pas un OS cassé)
+/usr/bin/python3 -I -c 'import sys; sys.path.insert(0, "/usr/local/lib/hopos"); import radar.daemon, radar.report, radar.gui.mapview, radar.wifi, radar.web, radar.traffic, radar.sentinel, radar.arsenal'
+
+getent group sudo >/dev/null || groupadd --system sudo
+systemctl enable hopos-radar.service
+
+# Trafic : capture sans root via dumpcap (capacités réseau réservées au groupe « wireshark »)
+echo "wireshark-common wireshark-common/install-setuid boolean true" | debconf-set-selections
+DEBIAN_FRONTEND=noninteractive dpkg-reconfigure wireshark-common
+# Les comptes créés ensuite (installateur, adduser) rejoignent « wireshark » et « netdev »
+if [ -f /etc/adduser.conf ]; then
+	sed -i -E 's/^#?\s*ADD_EXTRA_GROUPS=.*/ADD_EXTRA_GROUPS=1/' /etc/adduser.conf
+	if grep -qE '^#?\s*EXTRA_GROUPS=' /etc/adduser.conf; then
+		sed -i -E 's/^#?\s*EXTRA_GROUPS=.*/EXTRA_GROUPS="users netdev wireshark"/' /etc/adduser.conf
+	else
+		echo 'EXTRA_GROUPS="users netdev wireshark"' >> /etc/adduser.conf
+	fi
+fi
+gtk-update-icon-cache -q -f /usr/share/icons/hicolor 2>/dev/null || true
+update-desktop-database -q /usr/share/applications 2>/dev/null || true

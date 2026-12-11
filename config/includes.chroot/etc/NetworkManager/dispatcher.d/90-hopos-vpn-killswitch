@@ -1,0 +1,19 @@
+#!/bin/sh
+# hopOS — coupe-circuit automatique : s'enclenche dès qu'un VPN (OpenVPN ou WireGuard) se connecte.
+# Activé par « hopos vpn auto on » (ou hopOS Anonymat → VPN). Lancé par NetworkManager, en root.
+[ -f /etc/hopos/vpn-killswitch-auto ] || exit 0
+case "$2" in
+	vpn-up) ;;
+	up)
+		# WireGuard n'émet pas « vpn-up » : on vérifie le type de la connexion
+		case "${CONNECTION_UUID:-}" in *[!0-9a-f-]*|"") exit 0 ;; esac
+		[ "$(nmcli -g connection.type connection show uuid "$CONNECTION_UUID" 2>/dev/null)" = wireguard ] || exit 0
+		;;
+	*) exit 0 ;;
+esac
+if /usr/local/bin/hopos killswitch on >/dev/null 2>&1; then
+	logger -t hopos-vpn "coupe-circuit activé (VPN ${CONNECTION_ID:-?} connecté)"
+else
+	logger -p user.warning -t hopos-vpn "coupe-circuit : échec de l'activation"
+fi
+exit 0

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Raccourcis hopOS
+Comment=Aide-mémoire des raccourcis clavier (Ctrl+H)
+Exec=hopos-shortcuts
+Icon=hopos
+Categories=Utility;

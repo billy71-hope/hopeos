@@ -1,0 +1,7 @@
+[user]
+pinned=/usr/share/applications/hopos-apps.desktop;/usr/share/applications/xfce4-terminal.desktop;/usr/share/applications/thunar.desktop;/usr/share/applications/firefox-esr.desktop;/usr/share/applications/org.hopos.Centre.desktop;/usr/share/applications/org.hopos.Missions.desktop;/usr/share/applications/org.hopos.Radar.desktop;/usr/share/applications/org.hopos.Bouclier.desktop;/usr/share/applications/hopai.desktop;/usr/share/applications/kali-burpsuite.desktop;/usr/share/applications/kali-msfconsole.desktop;/usr/share/applications/org.wireshark.Wireshark.desktop;
+showPreviews=true
+indicatorOrientation=0
+indicatorStyle=1
+indicatorColor=rgb(29,95,209)
+inactiveColor=rgb(85,98,117)

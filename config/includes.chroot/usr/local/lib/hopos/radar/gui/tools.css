@@ -1,0 +1,104 @@
+/* Outils hopOS (Sentinelle, Wi-Fi, Web, Trafic) — composants complémentaires.
+   S'appuie sur les jetons de style.css (posés sur window.radar). */
+
+/* Indicateurs */
+.tool-kpi {
+  background-color: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-line);
+  border-radius: var(--radius-2);
+  padding: var(--space-3) var(--space-4);
+  min-width: 120px;
+}
+.tool-kpi-value { font-family: var(--font-title); font-size: 1.5rem; font-weight: 600; color: var(--color-text); }
+.tool-kpi-label { font-size: 0.8125rem; color: var(--color-muted); }
+/* Titre de section : graisse et taille, pas de capitales espacées */
+.tool-section {
+  font-family: var(--font-title);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-top: var(--space-6);
+  margin-bottom: var(--space-2);
+}
+.tool-page { padding: var(--space-6); }
+
+/* Bandeau d'état (Sentinelle) */
+/* Bandeau d'état : le fond teinté et le contour portent l'état (vert protégé, bleu en cours, rouge alerte) */
+.hero {
+  border-radius: var(--radius-2);
+  padding: var(--space-6);
+  background-color: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-line);
+  transition: background-color 250ms ease, box-shadow 250ms ease;
+}
+.hero-title { font-family: var(--font-title); font-size: 1.75rem; font-weight: 600; color: var(--color-text); }
+.hero-sub { color: var(--color-muted); font-size: 0.9375rem; }
+.hero.state-ok { background-color: var(--color-ok-soft); box-shadow: 0 0 0 1px alpha(#12804F, 0.3); }
+.hero.state-learning { background-color: var(--color-accent-soft); box-shadow: 0 0 0 1px alpha(#1D5FD1, 0.3); }
+.hero.state-alert { background-color: var(--color-alert-soft); box-shadow: 0 0 0 1px alpha(#C62F2F, 0.35); }
+.hero.state-alert .hero-title { color: var(--color-alert); }
+.hero.state-off .hero-title { color: var(--color-muted); }
+.hero-icon { color: inherit; }
+.state-ok .hero-icon { color: var(--color-ok); }
+.state-learning .hero-icon { color: var(--color-accent); }
+.state-alert .hero-icon { color: var(--color-alert); }
+
+/* Lignes et étiquettes */
+.tag {
+  border-radius: var(--radius-1);
+  padding: 2px var(--space-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  background-color: var(--color-surface-2);
+  color: var(--color-muted);
+}
+.tag.ok { background-color: var(--color-ok-soft); color: var(--color-ok); }
+.tag.warn { background-color: var(--color-mission-soft); color: var(--color-mission); }
+.tag.bad { background-color: var(--color-alert-soft); color: var(--color-alert); }
+.tag.accent { background-color: var(--color-accent-soft); color: var(--color-accent); }
+.time { font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-muted); }
+
+/* Saisie d'URL (Radar Web) */
+.hero-entry { font-size: 1.0625rem; min-height: 44px; }
+.big-title { font-family: var(--font-title); font-size: 2rem; font-weight: 600; color: var(--color-text); }
+
+/* Trafic : liste de paquets façon analyseur */
+.filterbar {
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-line);
+  padding: var(--space-2) var(--space-3);
+}
+.filterbar entry { font-family: var(--font-mono); font-size: 0.8125rem; }
+.filterbar entry.valid { box-shadow: inset 0 0 0 1px var(--color-ok); }
+.filterbar entry.invalid { box-shadow: inset 0 0 0 1px var(--color-alert); }
+columnview.packets { font-family: var(--font-mono); font-size: 0.8125rem; background-color: var(--color-surface); }
+columnview.packets > listview > row { min-height: 22px; transition: background-color 150ms ease; }
+columnview.packets > listview > row:selected { background-color: var(--color-accent-soft); color: var(--color-text); }
+columnview.packets > header > button { font-size: 0.8125rem; font-weight: 600; color: var(--color-muted); }
+.proto {
+  border-radius: var(--radius-1);
+  padding: 0 6px;
+  font-weight: 700;
+  font-size: 0.75rem;
+  color: var(--color-text);
+  background-color: var(--color-surface-2);
+}
+.proto-tcp { background-color: #DCE6FA; }
+.proto-udp { background-color: #D6EEF5; }
+.proto-dns { background-color: #D5F0EA; }
+.proto-tls { background-color: #DDF2E4; }
+.proto-http { background-color: #FBEACB; }
+.proto-arp { background-color: #EDE2F7; }
+.proto-icmp { background-color: #F9E0D0; }
+.proto-clear { background-color: var(--color-alert); color: #FFFFFF; }
+.detail-text { font-family: var(--font-mono); font-size: 0.8125rem; background-color: var(--color-bg); color: var(--color-text); }
+.detail-text text { background-color: var(--color-bg); color: var(--color-text); }
+.side { background-color: var(--color-surface); padding: var(--space-4); }
+.capture-button.recording { background-color: var(--color-alert); color: #FFFFFF; }
+.rec-dot { color: var(--color-critique); }
+
+/* Wi-Fi : force du signal */
+.signal { font-family: var(--font-mono); font-size: 0.75rem; min-width: 64px; }
+.signal-good { color: var(--color-ok); }
+.signal-mid { color: var(--color-moyenne); }
+.signal-low { color: var(--color-haute); }

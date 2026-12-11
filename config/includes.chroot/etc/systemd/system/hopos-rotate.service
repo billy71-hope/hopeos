@@ -1,0 +1,7 @@
+[Unit]
+Description=hopOS — rotation de l'adresse MAC et du nom d'hôte
+After=NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/hopos-stealth rotate

@@ -1,0 +1,90 @@
+#!/bin/sh
+# hopos-gnome — bureau GNOME de hopOS.
+#   hopos-gnome activer       : GNOME par défaut, écran de connexion hopOS (GDM), démarrage avec le logo
+#                               hopOS (Plymouth). Lancé automatiquement par le paquet hopos-gnome.
+#   hopos-gnome retirer-xfce  : désinstalle l'ancien bureau XFCE de Kali et LightDM (apt demande confirmation).
+set -eu
+[ "$(id -u)" -eq 0 ] || { echo "hopos-gnome : à lancer avec sudo." >&2; exit 1; }
+
+activer() {
+	# 1. Réglages par défaut du bureau (base dconf système « hopos »)
+	P=/etc/dconf/profile/user
+	if [ ! -f "$P" ]; then
+		printf 'user-db:user\nsystem-db:hopos\n' > "$P"
+	elif ! grep -qx 'system-db:hopos' "$P"; then
+		echo 'system-db:hopos' >> "$P"
+	fi
+	command -v dconf >/dev/null && dconf update || true
+
+	# 2. Logo de l'écran de connexion et thème GNOME Shell (connexion + verrouillage)
+	if command -v rsvg-convert >/dev/null; then
+		rsvg-convert -w 220 -o /usr/share/hopos/gnome/logo-connexion.png /usr/share/hopos/brand/logo-hopos.svg || true
+	fi
+	/usr/local/sbin/hopos-gnome-theme --silencieux || echo "hopos-gnome : thème de connexion non appliqué." >&2
+
+	# 3. GDM devient le gestionnaire de connexion (au prochain démarrage)
+	if [ -x /usr/sbin/gdm3 ]; then
+		echo /usr/sbin/gdm3 > /etc/X11/default-display-manager
+		if command -v debconf-set-selections >/dev/null; then
+			echo "gdm3 shared/default-x-display-manager select gdm3" | debconf-set-selections || true
+			echo "lightdm shared/default-x-display-manager select gdm3" | debconf-set-selections || true
+		fi
+		if [ -d /run/systemd/system ] || [ -d /etc/systemd/system ]; then
+			ln -sf /usr/lib/systemd/system/gdm3.service /etc/systemd/system/display-manager.service
+		fi
+	fi
+
+	# 4. Session GNOME par défaut pour les comptes existants
+	install -d -m 0775 /var/lib/AccountsService/users
+	getent passwd | awk -F: '$3 >= 1000 && $3 < 60000 && $7 !~ /(nologin|false)$/ {print $1}' | while read -r u; do
+		f="/var/lib/AccountsService/users/$u"
+		if [ -f "$f" ]; then
+			sed -i -e '/^Session=/d' -e '/^XSession=/d' "$f"
+			grep -q '^\[User\]' "$f" || printf '[User]\n' >> "$f"
+			sed -i '/^\[User\]/a Session=gnome\nXSession=gnome' "$f"
+		else
+			printf '[User]\nSession=gnome\nXSession=gnome\nSystemAccount=false\n' > "$f"
+		fi
+		chmod 0600 "$f"
+	done
+
+	# 5. Démarrage : logo hopOS (Plymouth) au lieu des messages du noyau
+	if command -v plymouth-set-default-theme >/dev/null && [ -d /usr/share/plymouth/themes/hopos ]; then
+		plymouth-set-default-theme hopos || true
+		command -v update-initramfs >/dev/null && update-initramfs -u >/dev/null 2>&1 || true
+	fi
+	command -v update-grub >/dev/null && update-grub >/dev/null 2>&1 || true
+
+	echo "hopOS : bureau GNOME activé. Redémarre le PC pour voir l'écran de démarrage et de connexion hopOS."
+}
+
+retirer_xfce() {
+	# Paquets réellement présents seulement ; apt affiche la liste et demande confirmation
+	# (sauf avec --oui, utilisé à la construction de l'ISO).
+	OUI="${1:-}"
+	set --
+	for p in kali-desktop-xfce lightdm lightdm-gtk-greeter lightdm-gtk-greeter-settings xfce4 xfce4-goodies \
+		xfce4-session xfce4-panel xfdesktop4 xfwm4 xfce4-settings xfce4-terminal xfce4-whiskermenu-plugin \
+		xfce4-docklike-plugin xfce4-genmon-plugin xfce4-pulseaudio-plugin xfce4-power-manager \
+		xfce4-power-manager-plugins xfce4-screenshooter xfce4-notifyd xfce4-screensaver thunar; do
+		dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q 'install ok installed' && set -- "$@" "$p"
+	done
+	if [ $# -eq 0 ]; then echo "XFCE n'est plus installé."; return 0; fi
+	if ! dpkg-query -W -f='${Status}' gdm3 2>/dev/null | grep -q 'install ok installed'; then
+		echo "GNOME (gdm3) n'est pas installé : installe d'abord le paquet hopos-gnome." >&2; return 1
+	fi
+	if [ "$OUI" = "--oui" ]; then
+		# kali-desktop-xfce est marqué « protégé » par Kali : apt demande une autorisation explicite.
+		# Seuls les paquets XFCE listés ci-dessus sont visés.
+		DEBIAN_FRONTEND=noninteractive apt-get purge -y --allow-remove-essential "$@"
+	else
+		apt-get purge --allow-remove-essential "$@"
+	fi
+	echo "Tu peux ensuite libérer les dépendances inutiles avec : sudo apt autoremove --purge"
+}
+
+case "${1:-}" in
+	activer) activer ;;
+	retirer-xfce) retirer_xfce "${2:-}" ;;
+	*) sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+esac

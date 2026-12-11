@@ -1,0 +1,2 @@
+// hopOS : après chaque mise à jour, régénère le thème de connexion si GNOME Shell a changé.
+DPkg::Post-Invoke { "if [ -x /usr/local/sbin/hopos-gnome-theme ]; then /usr/local/sbin/hopos-gnome-theme --silencieux || true; fi"; };

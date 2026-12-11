@@ -1,0 +1,29 @@
+#!/bin/sh
+# hopOS — applique le bureau hopOS (barre du haut, dock, cercle des applications, panneau d'état)
+# à la session de l'utilisateur courant. Utile après une mise à jour : les nouveaux comptes
+# le reçoivent automatiquement (/etc/skel).
+# L'ancienne configuration est sauvegardée dans ~/.config/hopos/sauvegarde-bureau-<date>/.
+set -eu
+[ "$(id -u)" -ne 0 ] || { echo "À lancer avec votre compte, sans sudo." >&2; exit 1; }
+SKEL=/etc/skel/.config
+SAVE="$HOME/.config/hopos/sauvegarde-bureau-$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$SAVE"
+for rel in xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml xfce4/panel conky/hopos.conf; do
+	[ -e "$HOME/.config/$rel" ] && mkdir -p "$SAVE/$(dirname "$rel")" && cp -a "$HOME/.config/$rel" "$SAVE/$rel"
+done
+mkdir -p "$HOME/.config/xfce4/xfconf/xfce-perchannel-xml" "$HOME/.config/autostart" "$HOME/.config/conky"
+xfce4-panel --quit 2>/dev/null || true
+pkill -u "$(id -u)" -x xfconfd 2>/dev/null || true
+rm -rf "$HOME/.config/xfce4/panel"
+cp -a "$SKEL/xfce4/panel" "$HOME/.config/xfce4/panel"
+cp "$SKEL/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" "$HOME/.config/xfce4/xfconf/xfce-perchannel-xml/"
+cp "$SKEL/conky/hopos.conf" "$HOME/.config/conky/"
+if [ -n "${DISPLAY:-}" ]; then
+	(setsid xfce4-panel >/dev/null 2>&1 &)
+	pkill -u "$(id -u)" -f "hopos_orbite.py" 2>/dev/null || true
+	(setsid hopos-orbite >/dev/null 2>&1 &)
+	pkill -u "$(id -u)" -x conky 2>/dev/null || true
+	(setsid hopos-hud >/dev/null 2>&1 &)
+	xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/Super_L" -n -t string -s "hopos-apps" || true
+fi
+echo "Bureau hopOS appliqué. Ancienne configuration sauvegardée dans : $SAVE"

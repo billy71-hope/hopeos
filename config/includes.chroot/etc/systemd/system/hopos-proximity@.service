@@ -1,0 +1,14 @@
+[Unit]
+Description=hopOS — verrouillage quand le téléphone %I s'éloigne
+After=bluetooth.service
+Requires=bluetooth.service
+
+[Service]
+ExecStart=/usr/local/bin/hopos proximity watch %I
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=yes
+ProtectHome=read-only
+
+[Install]
+WantedBy=multi-user.target

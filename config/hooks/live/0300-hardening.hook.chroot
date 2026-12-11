@@ -1,0 +1,5 @@
+#!/bin/sh
+# hopOS — durcissement du système (voir /usr/local/sbin/hopos-harden)
+set -e
+chmod 0750 /usr/local/sbin/hopos-harden
+/usr/local/sbin/hopos-harden --chroot

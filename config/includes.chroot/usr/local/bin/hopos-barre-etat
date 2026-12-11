@@ -1,0 +1,59 @@
+#!/usr/bin/python3 -I
+"""Indicateur d'état de la barre du haut (greffon XFCE « genmon »).
+
+Affiche deux pastilles : mission en cours (bleu) et VPN / coupe-circuit (vert si protégé, rouge si
+le trafic sort en clair alors qu'un profil public ou une mission l'exige). Lecture seule, sans droits.
+Tous les textes sont échappés avant d'être insérés dans le balisage Pango.
+"""
+import html
+import subprocess
+import sys
+
+sys.path.insert(0, "/usr/local/lib/hopos")
+try:
+    from hopos.common import get_profile, get_system_state
+    from hopos.mission import active_name
+except Exception:  # noqa: BLE001 — la barre ne doit jamais afficher d'erreur Python
+    print("<txt> hopOS </txt>")
+    sys.exit(0)
+
+BLUE, GREEN, RED, MUTED = "#1D5FD1", "#12804F", "#C62F2F", "#556275"
+
+
+def pill(text: str, color: str) -> str:
+    return (f"<span foreground='{color}' background='{color}20' weight='600'>"
+            f"  {html.escape(text, quote=True)}  </span>")
+
+
+def vpn_actifs() -> list[str]:
+    try:
+        out = subprocess.run(["nmcli", "-t", "-f", "NAME,TYPE", "connection", "show", "--active"],
+                             capture_output=True, text=True, timeout=4).stdout
+    except (OSError, subprocess.SubprocessError):
+        return []
+    rows = [line.rsplit(":", 1) for line in out.splitlines() if ":" in line]
+    return [n.replace("\\:", ":") for n, t in rows if t in ("vpn", "wireguard")]
+
+
+mission = active_name()
+profil = get_profile()
+ks = get_system_state("killswitch")
+vpn = vpn_actifs()
+
+parts = []
+if mission:
+    parts.append(pill(f"Mission · {mission}", BLUE))
+if vpn:
+    parts.append(pill(f"VPN {', '.join(vpn)}" + (" · coupe-circuit" if ks else ""), GREEN))
+elif ks == "block":
+    parts.append(pill("Réseau bloqué · aucun VPN", RED))
+elif profil == "public" or mission:
+    parts.append(pill("Sans VPN", RED))
+else:
+    parts.append(pill("Sans VPN", MUTED))
+
+tip = (f"Profil réseau : {profil}\nCoupe-circuit : {ks or 'inactif'}\n"
+       f"Mission : {mission or 'aucune'}\nVPN : {', '.join(vpn) or 'aucun'}\n\nClic : Centre de contrôle")
+print(f"<txt>{'  '.join(parts)}</txt>")
+print(f"<txtclick>hopos-centre</txtclick>")
+print(f"<tool>{html.escape(tip)}</tool>")

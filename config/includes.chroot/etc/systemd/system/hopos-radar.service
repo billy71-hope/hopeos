@@ -1,0 +1,41 @@
+[Unit]
+Description=hopOS Radar — cartographie et audit du réseau connecté
+After=network.target NetworkManager.service
+Wants=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/hopos-radard
+Restart=on-failure
+RestartSec=3
+
+# Confinement : seuls les droits réseau nécessaires à nmap et arp-scan sont conservés.
+CapabilityBoundingSet=CAP_NET_RAW CAP_NET_ADMIN CAP_CHOWN CAP_FOWNER
+AmbientCapabilities=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK AF_PACKET
+StateDirectory=hopos-radar
+StateDirectoryMode=0700
+RuntimeDirectory=hopos-radar
+RuntimeDirectoryMode=0750
+LogsDirectory=hopos
+LogsDirectoryMode=0700
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

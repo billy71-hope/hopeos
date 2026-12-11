@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=hopOS Trafic
+GenericName=Analyseur de paquets
+Comment=Capture et analyse du trafic réseau en direct (moteur Wireshark), alertes en français
+Exec=hopos-trafic
+Icon=org.hopos.Trafic
+Terminal=false
+Categories=Network;Security;Monitor;
+Keywords=wireshark;tshark;paquets;capture;pcap;trafic;sniffer;protocoles;
+StartupNotify=true

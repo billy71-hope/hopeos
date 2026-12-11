@@ -1,0 +1,7 @@
+# hopOS : aucune interface ni marque d'une autre distribution.
+# desktop-base (thèmes et fonds Debian) est remplacé par le paquet hopos-sans-marque.
+# Si l'utilisateur active les outils Kali (sudo hopos-outils kali activer), l'interface
+# de Kali (bureau XFCE, LightDM, thèmes, fonds d'écran, Kali Tweaks) reste interdite.
+Package: desktop-base kali-desktop-* kali-themes kali-themes-common kali-wallpapers-* kali-community-wallpapers kali-undercover kali-win-kex kali-tweaks kali-defaults kali-defaults-desktop xfce4* lightdm* firefox-esr*
+Pin: release *
+Pin-Priority: -1

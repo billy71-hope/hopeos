@@ -1,0 +1,59 @@
+// Design tokens hopOS : la même palette que le bureau (blanc, bleu, vert, rouge, terminal noir).
+:root {
+  // Couleurs
+  --color-paper: #f7f9fb;
+  --color-surface: #ffffff;
+  --color-ink: #14202b;
+  --color-ink-muted: #475569;
+  --color-line: #d8e0e8;
+  --color-blue: #1d5fd1;
+  --color-blue-strong: #164aa6;
+  --color-blue-tint: #e8f0fc;
+  --color-green: #12804f;
+  --color-green-tint: #e6f4ed;
+  --color-red: #b42318;
+  --color-red-tint: #fdecea;
+  --color-terminal: #000000;
+  --color-terminal-text: #f2f5f8;
+  --color-terminal-prompt: #3fd08a;
+  --color-focus: #1d5fd1;
+
+  // Typographie (échelle tierce majeure, 1.25)
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-md: 1.25rem;
+  --font-size-lg: 1.5625rem;
+  --font-size-xl: 1.953rem;
+  --font-size-2xl: clamp(2.441rem, 6vw, 3.815rem);
+  --line-height-tight: 1.15;
+  --line-height-body: 1.6;
+
+  // Espacements (base 4 px)
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+
+  // Formes
+  --radius-sm: 0.375rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+  --shadow-sm: 0 1px 2px rgba(20, 32, 43, 0.06);
+  --shadow-md: 0 8px 24px rgba(20, 32, 43, 0.08);
+
+  // Mouvements
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  // Mise en page
+  --measure: 68ch;
+  --page-max: 72rem;
+}

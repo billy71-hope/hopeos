@@ -1,0 +1,8 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Applications
+Comment=Toutes les applications (touche Super)
+Exec=hopos-apps
+Icon=view-app-grid-symbolic
+Terminal=false

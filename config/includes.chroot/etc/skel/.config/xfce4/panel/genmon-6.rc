@@ -1,0 +1,5 @@
+Command=/usr/local/bin/hopos-barre-etat
+UseLabel=0
+Text=
+UpdatePeriod=10000
+Font=IBM Plex Sans 9

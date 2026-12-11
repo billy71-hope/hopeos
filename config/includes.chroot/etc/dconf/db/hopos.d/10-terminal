@@ -1,0 +1,23 @@
+# hopOS — profil gnome-terminal par défaut (fond noir, FiraCode Nerd Font, palette Snazzy).
+[org/gnome/terminal/legacy]
+theme-variant='dark'
+default-show-menubar=false
+
+[org/gnome/terminal/legacy/profiles:]
+default='b1dcc9dd-5262-4d8d-a863-c897e6d979b9'
+list=['b1dcc9dd-5262-4d8d-a863-c897e6d979b9']
+
+[org/gnome/terminal/legacy/profiles:/:b1dcc9dd-5262-4d8d-a863-c897e6d979b9]
+visible-name='hopOS'
+use-system-font=false
+font='FiraCode Nerd Font Mono 11'
+use-theme-colors=false
+background-color='#000000'
+foreground-color='#F2F2F2'
+bold-color-same-as-fg=true
+cursor-colors-set=true
+cursor-background-color='#F2F2F2'
+cursor-foreground-color='#000000'
+use-transparent-background=false
+audible-bell=false
+palette=['#000000', '#FF5F57', '#28C840', '#FEBC2E', '#3B8EEA', '#C678DD', '#56B6C2', '#D0D0D0', '#666666', '#FF6E67', '#5AF78E', '#F4F99D', '#5FA8FF', '#D7A5F0', '#9AEDFE', '#FFFFFF']

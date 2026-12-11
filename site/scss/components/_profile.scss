@@ -1,0 +1,49 @@
+// Page auteur : en-tête de profil et liens de contact.
+.profile {
+  display: grid;
+  gap: var(--space-6);
+  align-items: center;
+  padding-block: var(--space-8) var(--space-12);
+
+  @include from(md) { grid-template-columns: auto 1fr; gap: var(--space-8); }
+
+  &__avatar {
+    display: block;
+    width: 6rem;
+    height: 6rem;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--color-surface);
+    box-shadow: 0 0 0 3px var(--color-paper), 0 0 0 5px var(--color-blue);
+
+    @include from(md) { width: 8rem; height: 8rem; }
+  }
+
+  &__name {
+    font-size: var(--font-size-2xl);
+    letter-spacing: -0.02em;
+  }
+
+  &__role {
+    margin-top: var(--space-2);
+    font-size: var(--font-size-md);
+    color: var(--color-green);
+    font-weight: 500;
+  }
+}
+
+.contact-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+
+  .button { width: 100%; justify-content: center; }
+
+  @include from(md) {
+    display: flex;
+    flex-wrap: wrap;
+
+    .button { width: auto; }
+  }
+}

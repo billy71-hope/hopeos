@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=hopOS Anonymat
+GenericName=Anonymat réseau
+Comment=Profils réseau, contrôle anti-fuite, mode furtif, déguisement, DNS chiffré, navigateur jetable et métadonnées
+Exec=hopos-anonymat
+Icon=org.hopos.Anonymat
+Terminal=false
+Categories=Security;Network;
+Keywords=anonymat;opsec;vpn;tor;dns;mac;furtif;fuite;metadonnees;navigateur;
+StartupNotify=true

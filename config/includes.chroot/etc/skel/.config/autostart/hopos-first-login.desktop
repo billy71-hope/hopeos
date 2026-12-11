@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=hopOS — premier démarrage
+Exec=/usr/local/bin/hopos-first-login
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

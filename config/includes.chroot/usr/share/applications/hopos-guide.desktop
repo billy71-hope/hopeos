@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Guide d'utilisation hopOS
+GenericName=Guide de l'utilisateur
+Comment=Premiers pas, applications, missions, sécurité, anonymat, mises à jour et dépannage
+Exec=xdg-open /usr/share/doc/hopos/guide-utilisateur.html
+Icon=help-browser
+Terminal=false
+Categories=Documentation;Utility;
+Keywords=guide;aide;help;manuel;documentation;utilisation;debuter;
+StartupNotify=true

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Claude Code
+Comment=Assistant de développement en ligne de commande
+Exec=hopos-terminal --titre "Claude Code" -- /usr/local/bin/hopos-claude
+Icon=utilities-terminal
+Terminal=false
+Categories=Development;
+Keywords=claude;ai;ia;code;assistant;

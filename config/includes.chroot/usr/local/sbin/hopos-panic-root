@@ -1,0 +1,30 @@
+#!/bin/sh
+# hopOS — partie système du bouton panique (autorisée sans mot de passe via sudoers,
+# arguments fixes uniquement). cut | restore | poweroff
+set -u
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+case "${1:-}" in
+cut|poweroff)
+	# Blocage réseau total immédiat (indépendant de NetworkManager)
+	nft delete table inet hopos_killswitch 2>/dev/null
+	printf 'table inet hopos_killswitch {\n chain output { type filter hook output priority -10; policy drop; oifname "lo" accept; }\n chain input { type filter hook input priority -10; policy drop; iifname "lo" accept; }\n}\n' | nft -f -
+	echo "blocage total (panique)" > /run/hopos/killswitch 2>/dev/null || { mkdir -p /run/hopos; echo "blocage total (panique)" > /run/hopos/killswitch; }
+	nmcli networking off 2>/dev/null
+	rfkill block all 2>/dev/null
+	# Agents de clés de tous les utilisateurs
+	pkill -x ssh-agent 2>/dev/null; pkill -x gpg-agent 2>/dev/null
+	# Caches mémoire (pages de fichiers déchiffrés)
+	sync; echo 3 > /proc/sys/vm/drop_caches
+	loginctl lock-sessions 2>/dev/null
+	logger -p authpriv.warning -t hopos-panic "PANIQUE déclenchée ($1)"
+	[ "$1" = poweroff ] && systemctl poweroff -i
+	exit 0 ;;
+restore)
+	nft delete table inet hopos_killswitch 2>/dev/null
+	rm -f /run/hopos/killswitch
+	rfkill unblock wifi 2>/dev/null
+	nmcli networking on 2>/dev/null
+	logger -p authpriv.notice -t hopos-panic "réseau rétabli après panique"
+	exit 0 ;;
+*) echo "usage: $0 cut|restore|poweroff" >&2; exit 2 ;;
+esac

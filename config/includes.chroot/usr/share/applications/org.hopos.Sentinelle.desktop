@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=hopOS Sentinelle
+GenericName=Surveillance du réseau
+Comment=Détecte l'usurpation ARP, les serveurs DHCP pirates, les scans et les nouveaux appareils
+Exec=hopos-sentinelle
+Icon=org.hopos.Sentinelle
+Terminal=false
+Categories=Network;Security;System;Monitor;
+Keywords=sentinelle;ids;surveillance;arp;spoofing;dhcp;intrusion;soc;alerte;
+StartupNotify=true

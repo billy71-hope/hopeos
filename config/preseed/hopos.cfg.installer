@@ -1,0 +1,17 @@
+# hopOS — préconfiguration de l'installateur
+# Partitionnement assisté : disque entier + LVM CHIFFRÉ (LUKS2) par défaut.
+# Le choix du disque, la PHRASE SECRÈTE et la confirmation d'écriture restent demandés.
+# Aucun déverrouillage automatique (pas de TPM, pas de fichier clé) : code uniquement.
+d-i partman-auto/method string crypto
+d-i partman-auto/choose_recipe select atomic
+d-i partman-auto-lvm/guided_size string max
+d-i partman-lvm/device_remove_lvm boolean false
+d-i partman-md/device_remove_md boolean false
+d-i debian-installer/add-kernel-opts string quiet splash
+
+# Identité hopOS : nom de machine par défaut (remplacé par un nom aléatoire à chaque démarrage)
+d-i netcfg/get_hostname string hopos
+d-i netcfg/get_domain string
+
+# Groupes du premier compte : administration, réseau, capture de paquets (hopOS Trafic)
+d-i passwd/user-default-groups string audio cdrom dip floppy video plugdev netdev scanner bluetooth sudo wireshark

@@ -1,0 +1,12 @@
+@mixin focus-ring {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+@mixin from($bp) {
+  @if $bp == md {
+    @media (min-width: 48rem) { @content; }
+  } @else if $bp == lg {
+    @media (min-width: 64rem) { @content; }
+  }
+}

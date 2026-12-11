@@ -1,0 +1,9 @@
+# Dépôt de mises à jour hopOS (paquets hopos-*), public et signé par la clé
+# D9F6 7454 5EE7 8C28 298E  161B 6D85 B2BB A5AC 95D6
+# L'épinglage /etc/apt/preferences.d/hopos limite ce dépôt aux seuls paquets hopos-*.
+Types: deb
+URIs: https://billy71-hope.github.io/hopos-updates
+Suites: stable
+Components: main
+Architectures: amd64 all
+Signed-By: /usr/share/keyrings/hopos-archive-keyring.gpg

@@ -1,0 +1,39 @@
+# Produits du build live-build (régénérés, plusieurs dizaines de Go)
+/chroot/
+/cache/
+/binary/
+/local/
+/.build/
+/build.log
+/*.iso
+/*.contents
+/*.files
+/*.packages
+/*.hybrid.iso*
+/dist/
+config/includes.installer/usr/share/graphics/*.png
+
+# Python
+__pycache__/
+*.pyc
+
+# Hors projet
+/loic/
+/loic.zip
+
+# Secrets : ne jamais versionner
+.env
+*.key
+*.pem
+oauth_token
+
+# Paquets hopOS copiés par build.sh
+/config/packages.chroot/hopos-*.deb
+/config/includes.chroot/var/cache/hopos-extras/
+*.egg-info/
+/.lock
+/build-run.log
+config/includes.chroot/etc/hopos/edition
+binary.modified_timestamps
+chroot.packages.install
+chroot.packages.live

@@ -1,0 +1,2 @@
+// hopOS : réapplique l'identité hopOS après chaque installation ou mise à jour de paquets.
+DPkg::Post-Invoke { "if [ -x /usr/local/sbin/hopos-rebrand ]; then /usr/local/sbin/hopos-rebrand >/dev/null 2>&1 || true; fi"; };

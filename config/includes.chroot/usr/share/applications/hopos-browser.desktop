@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Navigateur jetable
+Comment=Profil neuf en mémoire, détruit à la fermeture
+Exec=hopos browser
+Icon=hopos
+Categories=Network;WebBrowser;Security;

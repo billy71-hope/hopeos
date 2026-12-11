@@ -1,0 +1,102 @@
+#!/bin/sh
+# hopOS — fonctionnalités 13 à 50 : sécurité, anonymat, missions, apparence.
+set -eu
+
+# Pré-téléchargements (./precharger-extras.sh) : utilisés en priorité, sinon Internet.
+EXTRAS=/var/cache/hopos-extras
+[ -x "$EXTRAS/bin/curl" ] && PATH="$EXTRAS/bin:$PATH" && export PATH
+local_first() { # commande pip/pipx : paquets Python locaux d'abord, sinon l'index en ligne
+	if [ -d "$EXTRAS/wheels" ]; then PIP_NO_INDEX=1 PIP_FIND_LINKS="$EXTRAS/wheels" "$@" || "$@"; else "$@"; fi
+}
+export DEBIAN_FRONTEND=noninteractive
+
+# --- Console « hopos » et scripts --------------------------------------------
+chmod 0755 /usr/local/bin/hopos /usr/local/bin/hopos-shortcuts /usr/local/bin/hopos-welcome /usr/local/bin/hopos-hud \
+	/usr/local/sbin/hopos-panic-root /usr/local/sbin/hopos-stealth
+chown -R root:root /usr/local/lib/hopos
+chmod -R go=rX /usr/local/lib/hopos
+chmod 0440 /etc/sudoers.d/91-hopos-panic
+visudo -cf /etc/sudoers.d/91-hopos-panic
+/usr/bin/python3 -I -c 'import sys; sys.path.insert(0, "/usr/local/lib/hopos"); import hopos.cli, hopos.security, hopos.opsec, hopos.mission, hopos.look'
+mkdir -p /var/log/hopos && chmod 0700 /var/log/hopos
+
+# --- 22 · OpenSnitch (absent des dépôts Kali) : paquets officiels épinglés ---
+OSN_V=1.8.0
+OSN_URL="https://github.com/evilsocket/opensnitch/releases/download/v${OSN_V}"
+TMP=$(mktemp -d)
+if curl -fsSL --retry 5 -o "$TMP/opensnitch.deb" "$OSN_URL/opensnitch_${OSN_V}-1_amd64.deb" \
+   && curl -fsSL --retry 5 -o "$TMP/opensnitch-ui.deb" "$OSN_URL/python3-opensnitch-ui_${OSN_V}-1_all.deb"; then
+	echo "9f517926877f07761ca95ec43dc9daefecac582574f9856079e1064be3fa1c8a  $TMP/opensnitch.deb" | sha256sum -c -
+	echo "3597e6ae5eedbf706622cd64bddc9649acca165ac1f63a444585dfda5435003d  $TMP/opensnitch-ui.deb" | sha256sum -c -
+	apt-get install -y --no-install-recommends "$TMP/opensnitch.deb" "$TMP/opensnitch-ui.deb"
+	systemctl enable opensnitch.service || true
+else
+	echo "AVERTISSEMENT : OpenSnitch non téléchargé (réseau) — pare-feu applicatif absent." >&2
+fi
+rm -rf "$TMP"
+
+# --- 17 · USBGuard : politique générée au démarrage, jamais vide ------------
+if [ -d /etc/usbguard ]; then
+	sed -i 's/^#\?ImplicitPolicyTarget=.*/ImplicitPolicyTarget=block/; s/^#\?PresentDevicePolicy=.*/PresentDevicePolicy=apply-policy/; s/^#\?InsertedDevicePolicy=.*/InsertedDevicePolicy=apply-policy/; s/^#\?IPCAllowedGroups=.*/IPCAllowedGroups=sudo/' /etc/usbguard/usbguard-daemon.conf
+	grep -q '^IPCAllowedGroups=sudo' /etc/usbguard/usbguard-daemon.conf || echo 'IPCAllowedGroups=sudo' >> /etc/usbguard/usbguard-daemon.conf
+	: > /etc/usbguard/rules.conf
+	chmod 0600 /etc/usbguard/rules.conf
+	systemctl enable hopos-usbguard-init.service usbguard.service
+fi
+systemctl --global enable usbguard-notifier.service 2>/dev/null || true
+
+# --- 19 · AIDE : base initialisée au premier démarrage du système installé --
+systemctl enable hopos-aide-init.service
+
+# --- 20 · Antivirus : signatures mises à jour, analyse à la demande par lots -
+systemctl enable clamav-freshclam.service 2>/dev/null || true
+systemctl --global enable hopos-av-watch.service 2>/dev/null || true
+
+# --- 21 · Bacs à sable Firejail pour les applications exposées --------------
+for app in evince libreoffice thunderbird vlc mpv eog ristretto transmission-gtk; do
+	if [ -x "/usr/bin/$app" ] && [ -f "/etc/firejail/$app.profile" ]; then
+		ln -sf /usr/bin/firejail "/usr/local/bin/$app"
+	fi
+done
+
+# --- 24 · Journal système persistant et scellé (FSS) -------------------------
+mkdir -p /etc/systemd/journald.conf.d /var/log/journal
+printf '[Journal]\nStorage=persistent\nSeal=yes\nCompress=yes\n' > /etc/systemd/journald.conf.d/90-hopos.conf
+
+# --- 29 · dnscrypt-proxy prêt, utilisé seulement par les profils maison/public
+systemctl disable dnscrypt-proxy.service dnscrypt-proxy.socket 2>/dev/null || true
+
+# --- 37 · Docker installé mais arrêté (contourne ufw : labos liés à 127.0.0.1)
+systemctl disable docker.service docker.socket containerd.service 2>/dev/null || true
+
+# --- 41 · Plymouth hopOS + saisie du code LUKS ------------------------------
+P=/usr/share/plymouth/themes/hopos
+rm -f "$P/ring.png" "$P/ring.svg"
+rsvg-convert -w 360 -o "$P/logo.png" /usr/share/hopos/brand/logo-hopos.svg
+plymouth-set-default-theme hopos
+update-initramfs -u -k all || true
+
+# --- 46 · Invite du terminal (zsh + bash) ------------------------------------
+# Base Debian : pas de ~/.zshrc fourni ; hopOS fournit le sien, et zsh devient le shell par défaut.
+for f in /etc/skel/.zshrc /root/.zshrc; do
+	[ -f "$f" ] || printf '# hopOS\n[ -r /usr/share/hopos/shell/zshrc ] && . /usr/share/hopos/shell/zshrc\n' > "$f"
+done
+if [ -x /usr/bin/zsh ]; then
+	sed -i 's|^#\?DSHELL=.*|DSHELL=/usr/bin/zsh|' /etc/adduser.conf 2>/dev/null || true
+	grep -q '^DSHELL=' /etc/adduser.conf 2>/dev/null || echo 'DSHELL=/usr/bin/zsh' >> /etc/adduser.conf
+	sed -i 's|^#\? *SHELL=.*|SHELL=/usr/bin/zsh|' /etc/default/useradd 2>/dev/null || true
+	chsh -s /usr/bin/zsh root 2>/dev/null || true
+fi
+for f in /etc/skel/.zshrc /root/.zshrc; do
+	[ -f "$f" ] && ! grep -q shell/prompt.zsh "$f" && \
+		printf '\n# hopOS : mode, profil et mission dans l’invite\n[ -r /usr/share/hopos/shell/prompt.zsh ] && . /usr/share/hopos/shell/prompt.zsh\n' >> "$f"
+done
+grep -q hopos/shell /etc/bash.bashrc || \
+	printf '\n# hopOS\n[ -r /usr/share/hopos/shell/prompt.bash ] && . /usr/share/hopos/shell/prompt.bash\n' >> /etc/bash.bashrc
+
+# --- 50 · Icônes ------------------------------------------------------------
+gtk-update-icon-cache -f -t /usr/share/icons/hicolor 2>/dev/null || true
+sed -i 's/^Icon=.*/Icon=hopai/' /usr/share/applications/hopai.desktop
+
+systemctl daemon-reload 2>/dev/null || true
+echo "hopOS : fonctionnalités 13–50 intégrées."

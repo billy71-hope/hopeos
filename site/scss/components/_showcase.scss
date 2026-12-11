@@ -1,0 +1,19 @@
+// « Ce que contient hopOS » : les familles d'applications, en grille.
+.showcase {
+  &__features {
+    list-style: none;
+    display: grid;
+    gap: var(--space-6);
+
+    @include from(md) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); }
+    @include from(lg) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    li {
+      padding-top: var(--space-4);
+      border-top: 2px solid var(--color-line);
+    }
+
+    h3 { font-size: var(--font-size-base); margin-bottom: var(--space-2); }
+    p { color: var(--color-ink-muted); }
+  }
+}

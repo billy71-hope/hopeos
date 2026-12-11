@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Figma
+Comment=Design d'interfaces (application web isolée)
+Exec=hopos-webapp figma
+Icon=applications-graphics
+Categories=Graphics;
+StartupWMClass=hopos-figma

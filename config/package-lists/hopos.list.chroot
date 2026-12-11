@@ -1,0 +1,273 @@
+# =====================================================================
+#  hopOS 1.0.0 — paquets (base Debian 13 « trixie »)
+# =====================================================================
+
+# --- Système live ---
+live-boot
+live-config
+live-config-systemd
+locales
+console-setup
+keyboard-configuration
+sudo
+
+# --- Installateur graphique (Calamares) : installation hors ligne, interface moderne ---
+# Remplace l'installateur Debian (d-i). Lancé depuis le bureau du live (« Installer hopOS »).
+calamares
+calamares-settings-debian
+squashfs-tools
+rsync
+
+# --- Bureau (GNOME aux couleurs de hopOS ; réglages fournis par le paquet hopos-gnome) ---
+gdm3
+gnome-shell
+gnome-session
+gnome-terminal
+nautilus
+gnome-control-center
+gnome-shell-extension-dashtodock
+gnome-shell-extension-appindicator
+gnome-text-editor
+gnome-calculator
+gnome-system-monitor
+loupe
+file-roller
+gnome-disk-utility
+conky-all
+pipewire-audio
+pavucontrol
+fonts-inter
+fonts-ibm-plex
+fonts-jetbrains-mono
+fonts-noto-color-emoji
+
+# --- Cybersécurité ---
+# Outils de sécurité fournis par Debian : debian-outils.list.chroot.
+# Édition légère (sudo ./build.sh --leger) : les blocs « #if HOPOS_EDITION complete » sont exclus ;
+# on les installe ensuite avec les paquets hopos-outils-debian et hopos-developpement.
+# Outils absents de Debian (Metasploit, Burp Suite, ZAP, nuclei…) : paquet hopos-outils (hook 0470).
+# Aucun paquet Kali. L'utilisateur peut activer les outils Kali lui-même : sudo hopos-outils kali activer.
+hopos-outils
+zsh
+zsh-autosuggestions
+zsh-syntax-highlighting
+hopos-sans-marque
+
+# --- Équivalents des outils propres à Parrot OS (disponibles dans Kali/Debian) ---
+# AnonSurf → « hopos killswitch on --tor » + tor/torsocks/proxychains4 (déjà inclus)
+# zuluCrypt → sirikali + gocryptfs ; pwndbg → gef
+onionshare
+bleachbit
+keepassxc
+torbrowser-launcher
+sirikali
+#if HOPOS_EDITION complete
+# paquet : hopos-outils-debian
+apktool
+bettercap
+electrum
+#endif
+pipx
+
+#if HOPOS_EDITION complete
+# paquet : hopos-outils-debian
+# --- OSINT (renseignement en sources ouvertes) ---
+recon-ng
+sherlock
+libimage-exiftool-perl
+instaloader
+gitleaks
+assetfinder
+dnsrecon
+dnsenum
+fierce
+whois
+sublist3r
+python3-shodan
+dmitry
+wafw00f
+#endif
+
+# --- Défense / durcissement du poste ---
+ufw
+gufw
+apparmor
+apparmor-utils
+unattended-upgrades
+lynis
+rkhunter
+clamav
+firejail
+auditd
+macchanger
+
+# --- Assistant hopAI (dépendances système) ---
+python3
+python3-venv
+python3-pip
+python3-gi
+python3-gi-cairo
+gir1.2-gtk-4.0
+libportaudio2
+alsa-utils
+pipewire-bin
+unzip
+zenity
+pkexec
+
+# --- Anonymat / tunnels ---
+tor
+torsocks
+proxychains4
+wireguard-tools
+openvpn
+network-manager-openvpn-gnome
+
+# --- Déverrouillage facial (écran) ---
+python3-opencv
+python3-numpy
+v4l-utils
+
+# --- Développement / Claude Code ---
+git
+curl
+ca-certificates
+nodejs
+npm
+ripgrep
+build-essential
+
+# --- Applications ---
+# Navigateur : Google Chrome (dépôt Google), installé par le hook 0480 via hopos-navigateur
+libreoffice-writer
+libreoffice-calc
+libreoffice-l10n-fr
+evince
+htop
+librsvg2-bin
+
+# --- hopOS 13–50 : sécurité ---
+gocryptfs
+fuse3
+nftables
+usbguard
+usbguard-notifier
+cryptsetup-nuke-password
+aide
+aide-common
+inotify-tools
+clamav-freshclam
+rfkill
+ethtool
+bluez
+python3-pyqt5
+python3-grpcio
+python3-protobuf
+python3-slugify
+python3-notify2
+# --- anonymat ---
+mat2
+dnscrypt-proxy
+geoip-bin
+geoip-database
+# --- missions ---
+#if HOPOS_EDITION complete
+# paquet : hopos-developpement
+docker.io
+#endif
+graphviz
+imagemagick
+fonts-dejavu-core
+xclip
+xdotool
+libnotify-bin
+# --- apparence ---
+plymouth
+plymouth-themes
+pipewire-pulse
+
+#if HOPOS_EDITION complete
+# paquet : hopos-developpement
+# --- Développement web ---
+yarnpkg
+php
+php-cli
+php-fpm
+composer
+golang-go
+rustc
+cargo
+python3-poetry
+ruby-full
+bundler
+openjdk-21-jdk
+maven
+gradle
+hugo
+git-lfs
+httpie
+jq
+yq
+mkcert
+lazygit
+neovim
+tmux
+fonts-firacode
+#endif
+
+#if HOPOS_EDITION complete
+# paquet : hopos-developpement
+# --- Serveurs et bases de données (installés mais ARRÊTÉS par défaut) ---
+nginx
+apache2
+caddy
+certbot
+python3-certbot-nginx
+postgresql
+mariadb-server
+redis-server
+sqlite3
+sqlitebrowser
+docker-compose
+docker-buildx
+podman
+kubectl
+ansible
+filezilla
+remmina
+wrk
+siege
+apache2-utils
+#endif
+
+#if HOPOS_EDITION complete
+# paquet : hopos-developpement
+# --- Design et médias ---
+inkscape
+gimp
+krita
+blender
+optipng
+jpegoptim
+webp
+ffmpeg
+#endif
+
+#if HOPOS_EDITION complete
+# paquet : hopos-outils-debian
+# --- En-têtes requis pour compiler Pillow (dépendance de GHunt via pipx) ---
+libjpeg62-turbo-dev
+zlib1g-dev
+#endif
+
+# hopOS Radar (cartographie et audit réseau) + identité
+nmap
+arp-scan
+ieee-data
+gir1.2-adw-1
+fastfetch
+tshark
+wireshark
+iw
+rofi
+gir1.2-gtk-3.0

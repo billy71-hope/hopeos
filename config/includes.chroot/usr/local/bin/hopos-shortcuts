@@ -1,0 +1,169 @@
+#!/usr/bin/python3 -I
+"""hopOS — aide-mémoire des raccourcis (Ctrl+H pour ouvrir / fermer, Échap pour fermer)."""
+
+import sys
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Gdk", "4.0")
+from gi.repository import Gdk, Gio, Gtk  # noqa: E402
+
+SECTIONS = [
+    ("hopOS", [
+        ("Ctrl + H", "Afficher / masquer cette aide"),
+        ("Super + Maj + Échap", "Bouton panique : verrouille, coupe le réseau, ferme les coffres"),
+        ("Super + Impr", "Capture de preuve annotée (mission active)"),
+        ("Super + M", "Mode mission (orange)"),
+        ("Super + C", "Mode calme (cyan)"),
+    ]),
+    ("hopAI", [
+        ("« hopOS, … »", "Parler à hopAI"),
+        ("Super + Espace", "Parler / interrompre hopAI"),
+        ("8 s après une réponse", "Continuez sans redire « hopOS »"),
+    ]),
+    ("Bureau XFCE", [
+        ("Super", "Menu des applications"),
+        ("Ctrl + Alt + T", "Terminal"),
+        ("Ctrl + Alt + L", "Verrouiller l'écran"),
+        ("Alt + Tab", "Changer de fenêtre"),
+        ("Alt + F4", "Fermer la fenêtre"),
+        ("Ctrl + Alt + ← / →", "Changer d'espace de travail"),
+        ("Impr", "Capture d'écran"),
+    ]),
+    ("Commandes utiles", [
+        ("hopos --help", "Toutes les commandes hopOS"),
+        ("hopos status", "État de sécurité"),
+        ("hopos leaktest", "Contrôle anti-fuite"),
+        ("hopos present on", "Mode présentation (masque IP et noms)"),
+        ("hopos-welcome", "Assistant de configuration"),
+        ("Menu → Guide d'utilisation", "Le guide complet de hopOS"),
+        ("hopos-centre", "Centre de contrôle (toutes les applications)"),
+    ]),
+]
+
+CSS = """
+/* Palette hopOS : blanc, encre, bleu */
+@define-color color_bg #F3F5F8;
+@define-color color_surface #FFFFFF;
+@define-color color_surface_2 #EBEFF4;
+@define-color color_accent #1D5FD1;
+@define-color color_text #0E1A2B;
+@define-color color_muted #556275;
+@define-color color_line #D8DEE6;
+
+window.hopos-keys { background-color: alpha(@color_bg, 0.92); }
+.hopos-keys .panel {
+  background-color: @color_surface;
+  border-radius: 12px;
+  padding: 24px 32px;
+  box-shadow: 0 0 0 1px @color_line, 0 8px 24px alpha(#0E1A2B, 0.10);
+}
+.hopos-keys .title {
+  font-family: "IBM Plex Sans Condensed", "IBM Plex Sans", sans-serif;
+  font-weight: 600;
+  font-size: 1.75rem;
+  color: @color_text;
+}
+.hopos-keys .hint { color: @color_muted; font-size: 0.85rem; }
+.hopos-keys .section {
+  color: @color_text;
+  font-family: "IBM Plex Sans Condensed", "IBM Plex Sans", sans-serif;
+  font-weight: 600;
+  font-size: 1.05rem;
+  margin-top: 16px;
+  margin-bottom: 4px;
+}
+.hopos-keys .key {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.9rem;
+  color: @color_text;
+  background-color: @color_surface_2;
+  border-radius: 6px;
+  padding: 2px 8px;
+  box-shadow: inset 0 -2px 0 @color_line;
+}
+.hopos-keys .desc { color: @color_text; font-size: 0.95rem; }
+"""
+
+
+class ShortcutsApp(Gtk.Application):
+    def __init__(self):
+        super().__init__(application_id="org.hopos.Shortcuts", flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
+        self.window = None
+
+    def do_activate(self):
+        # Deuxième Ctrl+H : l'instance existante reçoit « activate » → on ferme (bascule).
+        if self.window is not None:
+            self.window.close()
+            return
+        provider = Gtk.CssProvider()
+        provider.load_from_string(CSS)
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), provider,
+                                                  Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        self.window = build_window(self)
+        self.window.connect("close-request", self._on_close)
+        self.window.present()
+
+    def _on_close(self, *_):
+        self.window = None
+        return False
+
+
+def build_window(app) -> Gtk.ApplicationWindow:
+    win = Gtk.ApplicationWindow(application=app, title="Raccourcis hopOS", decorated=False)
+    win.add_css_class("hopos-keys")
+    win.fullscreen()
+
+    panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4,
+                    halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
+    panel.add_css_class("panel")
+    title = Gtk.Label(label="RACCOURCIS", xalign=0.5)
+    title.add_css_class("title")
+    hint = Gtk.Label(label="Ctrl + H ou Échap pour fermer", xalign=0.5)
+    hint.add_css_class("hint")
+    panel.append(title)
+    panel.append(hint)
+
+    columns = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=48)
+    halves = [SECTIONS[:2], SECTIONS[2:]]
+    for half in halves:
+        col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        for name, items in half:
+            sec = Gtk.Label(label=name, xalign=0)
+            sec.add_css_class("section")
+            col.append(sec)
+            grid = Gtk.Grid(column_spacing=16, row_spacing=8)
+            for row, (key, desc) in enumerate(items):
+                k = Gtk.Label(label=key, xalign=0, use_markup=False)
+                k.add_css_class("key")
+                k.set_halign(Gtk.Align.START)
+                d = Gtk.Label(label=desc, xalign=0, wrap=True, max_width_chars=44, use_markup=False)
+                d.add_css_class("desc")
+                grid.attach(k, 0, row, 1, 1)
+                grid.attach(d, 1, row, 1, 1)
+            col.append(grid)
+        columns.append(col)
+    panel.append(columns)
+
+    win.set_child(panel)
+
+    keys = Gtk.EventControllerKey()
+
+    def on_key(_ctrl, keyval, _code, state):
+        ctrl = bool(state & Gdk.ModifierType.CONTROL_MASK)
+        if keyval == Gdk.KEY_Escape or (ctrl and keyval in (Gdk.KEY_h, Gdk.KEY_H)):
+            win.close()
+            return True
+        return False
+
+    keys.connect("key-pressed", on_key)
+    win.add_controller(keys)
+    click = Gtk.GestureClick()
+    click.connect("released", lambda *_: win.close())
+    win.add_controller(click)
+    return win
+
+
+if __name__ == "__main__":
+    sys.exit(ShortcutsApp().run(sys.argv[:1]))

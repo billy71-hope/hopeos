@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Applications
+GenericName=Liste des applications
+Comment=Toutes les applications installées, en plein écran (touche Super)
+Exec=hopos-apps
+Icon=view-app-grid-symbolic
+Terminal=false
+Categories=System;
+NoDisplay=true

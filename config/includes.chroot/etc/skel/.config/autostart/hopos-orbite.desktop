@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=hopOS Orbite
+Comment=Cercle des applications hopOS au centre du bureau
+Exec=hopos-orbite
+Icon=org.hopos.Centre
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=3
+OnlyShowIn=GNOME;XFCE;

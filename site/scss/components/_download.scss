@@ -1,0 +1,34 @@
+// Bloc de téléchargement : un seul fichier ISO et son bouton.
+.download {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+
+  @include from(md) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__file {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  &__name {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-sm);
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  &__meta { font-size: var(--font-size-sm); color: var(--color-ink-muted); }
+
+  &__pending { color: var(--color-ink-muted); font-style: italic; }
+}

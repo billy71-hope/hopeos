@@ -1,0 +1,70 @@
+# hopOS — thème Plymouth : logo hopOS sur fond clair, barre de progression bleue
+Window.SetBackgroundTopColor(0.969, 0.976, 0.984);     # #F7F9FB
+Window.SetBackgroundBottomColor(0.969, 0.976, 0.984);
+
+W = Window.GetWidth();
+H = Window.GetHeight();
+cx = W / 2;
+cy = H / 2;
+
+logo.image = Image("logo.png");
+logo.sprite = Sprite(logo.image);
+logo.sprite.SetPosition(cx - logo.image.GetWidth() / 2, cy - logo.image.GetHeight() / 2 - 60, 10);
+logo_bas = cy + logo.image.GetHeight() / 2 - 60;
+
+version.image = Image.Text("1.0.0", 0.071, 0.502, 0.310, 1, "Sans Bold 14");   # #12804F
+version.sprite = Sprite(version.image);
+version.sprite.SetPosition(cx - version.image.GetWidth() / 2, logo_bas + 16, 10);
+
+# Barre de progression : rail vert pâle, remplissage bleu
+BAR_W = 240;
+BAR_H = 4;
+bar_y = logo_bas + 70;
+rail.image = Image("rail.png").Scale(BAR_W, BAR_H);
+rail.sprite = Sprite(rail.image);
+rail.sprite.SetPosition(cx - BAR_W / 2, bar_y, 10);
+fill.sprite = Sprite();
+fill.sprite.SetPosition(cx - BAR_W / 2, bar_y, 11);
+fill_src = Image("fill.png");
+
+fun progress_callback (duration, progress) {
+  w = Math.Int(BAR_W * progress);
+  if (w < 1) w = 1;
+  fill.sprite.SetImage(fill_src.Scale(w, BAR_H));
+}
+Plymouth.SetBootProgressFunction(progress_callback);
+
+# --- Saisie du code de chiffrement (LUKS) ---
+prompt.sprite = Sprite();
+bullets.sprite = Sprite();
+fun display_password_callback (prompt_text, bullet_count) {
+  prompt.image = Image.Text("Code de chiffrement", 0.078, 0.125, 0.169, 1, "Sans 12");   # #14202B
+  prompt.sprite.SetImage(prompt.image);
+  prompt.sprite.SetPosition(cx - prompt.image.GetWidth() / 2, bar_y + 40, 20);
+  txt = "";
+  for (i = 0; i < bullet_count && i < 32; i++) txt += "● ";
+  if (bullet_count == 0) txt = "_";
+  bullets.image = Image.Text(txt, 0.114, 0.373, 0.820, 1, "Sans 14");                    # #1D5FD1
+  bullets.sprite.SetImage(bullets.image);
+  bullets.sprite.SetPosition(cx - bullets.image.GetWidth() / 2, bar_y + 70, 20);
+  prompt.sprite.SetOpacity(1);
+  bullets.sprite.SetOpacity(1);
+}
+Plymouth.SetDisplayPasswordFunction(display_password_callback);
+
+fun display_normal_callback () {
+  prompt.sprite.SetOpacity(0);
+  bullets.sprite.SetOpacity(0);
+}
+Plymouth.SetDisplayNormalFunction(display_normal_callback);
+
+# Messages du système ; les erreurs s'affichent en rouge
+msg.sprite = Sprite();
+fun message_callback (text) {
+  r = 0.278; g = 0.333; b = 0.412;                       # #475569
+  if (text.SubString(0, 6) == "Erreur" || text.SubString(0, 5) == "Error") { r = 0.706; g = 0.137; b = 0.094; }  # #B42318
+  msg.image = Image.Text(text, r, g, b, 1, "Sans 10");
+  msg.sprite.SetImage(msg.image);
+  msg.sprite.SetPosition(cx - msg.image.GetWidth() / 2, H - 60, 20);
+}
+Plymouth.SetMessageFunction(message_callback);

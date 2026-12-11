@@ -1,0 +1,18 @@
+#!/bin/sh
+# hopOS (build uniquement) — curl qui sert d'abord les fichiers pré-téléchargés par
+# ./precharger-extras.sh, sinon appelle le vrai curl. Les scripts du build vérifient
+# toujours l'empreinte SHA-256 du fichier obtenu, quelle que soit sa provenance.
+out=""; url=""; prev=""
+for a in "$@"; do
+	case "$prev" in -o|--output) out=$a ;; esac
+	case "$a" in http://*|https://*) url=$a ;; esac
+	prev=$a
+done
+if [ -n "$url" ]; then
+	f="/var/cache/hopos-extras/files/$(basename "${url%%\?*}")"
+	if [ -f "$f" ]; then
+		if [ -n "$out" ]; then cp "$f" "$out"; else cat "$f"; fi
+		exit 0
+	fi
+fi
+exec /usr/bin/curl "$@"

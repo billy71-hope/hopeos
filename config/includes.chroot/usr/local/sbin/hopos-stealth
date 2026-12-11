@@ -1,0 +1,103 @@
+#!/bin/sh
+# =============================================================================
+#  hopos-stealth — discrétion réseau (OPSEC pentest)
+#
+#  sudo hopos-stealth on       mode furtif : nouvelles MAC, trafic de fond coupé
+#                               (mises à jour auto, synchro horaire)
+#  sudo hopos-stealth off      réactive le trafic de fond
+#  hopos-stealth status        état actuel
+#  hopos-stealth boot          (service) nom d'hôte aléatoire au démarrage
+#  sudo hopos-stealth rotate   nouveau nom d'hôte + nouvelles MAC
+#
+#  En permanence (via hopos-harden) : MAC aléatoire, nom d'hôte non envoyé en
+#  DHCP, mDNS / LLMNR / NetBIOS coupés, TTL 128, horodatage TCP désactivé.
+# =============================================================================
+set -eu
+
+state() { # état d'une unité systemd, sans doublon d'affichage
+	st=$(systemctl is-active "$1" 2>/dev/null || true)
+	echo "${st:-inconnu}"
+}
+
+FLAG=/run/hopos-stealth.on
+TIMERS="apt-daily.timer apt-daily-upgrade.timer man-db.timer e2scrub_all.timer"
+SERVICES="unattended-upgrades.service systemd-timesyncd.service clamav-freshclam.service"
+
+need_root() {
+	[ "$(id -u)" -eq 0 ] || { echo "À lancer avec sudo." >&2; exit 1; }
+}
+
+random_hostname() {
+	# Ressemble à un poste Windows standard pour se fondre dans un parc d'entreprise
+	suffix=$(tr -dc 'A-Z0-9' < /dev/urandom | head -c 7)
+	echo "DESKTOP-$suffix"
+}
+
+set_hostname() {
+	new="$1"
+	echo "$new" > /etc/hostname
+	if grep -q '^127\.0\.1\.1' /etc/hosts; then
+		sed -i "s/^127\.0\.1\.1.*/127.0.1.1\t$new/" /etc/hosts
+	else
+		printf '127.0.1.1\t%s\n' "$new" >> /etc/hosts
+	fi
+	hostname "$new"
+}
+
+rotate_macs() {
+	# Réactiver chaque connexion NetworkManager applique une nouvelle MAC aléatoire
+	command -v nmcli >/dev/null 2>&1 || return 0
+	nmcli -t -f NAME,DEVICE connection show --active | while IFS=: read -r name dev; do
+		case "$dev" in lo|"") continue ;; esac
+		nmcli connection down "$name" >/dev/null 2>&1 || true
+		nmcli connection up "$name" >/dev/null 2>&1 || true
+	done
+}
+
+case "${1:-status}" in
+boot)
+	need_root
+	set_hostname "$(random_hostname)"
+	;;
+on)
+	need_root
+	for t in $TIMERS; do systemctl stop "$t" >/dev/null 2>&1 || true; done
+	for s in $SERVICES; do systemctl stop "$s" >/dev/null 2>&1 || true; done
+	rotate_macs
+	touch "$FLAG"
+	echo "Mode furtif ACTIF : nouvelles MAC appliquées, mises à jour et synchro horaire suspendues."
+	echo "Le nom d'hôte change à chaque redémarrage ($(hostname))."
+	;;
+off)
+	need_root
+	for t in $TIMERS; do systemctl start "$t" >/dev/null 2>&1 || true; done
+	systemctl start systemd-timesyncd.service >/dev/null 2>&1 || true
+	rm -f "$FLAG"
+	echo "Mode furtif désactivé : mises à jour et synchro horaire réactivées."
+	;;
+sethost)
+	need_root
+	case "${2:-}" in *[!A-Za-z0-9-]*|"") echo "nom invalide" >&2; exit 1 ;; esac
+	set_hostname "$2"
+	;;
+rotate)
+	need_root
+	set_hostname "$(random_hostname)"
+	rotate_macs
+	echo "Nouvelle identité : $(hostname), nouvelles adresses MAC."
+	;;
+status)
+	echo "Mode furtif     : $([ -f "$FLAG" ] && echo ACTIF || echo inactif)"
+	echo "Nom d'hôte      : $(hostname)"
+	echo "Interfaces      :"
+	ip -brief link 2>/dev/null | awk '$1!="lo"{printf "  %-10s %-8s %s\n",$1,$2,$3}'
+	echo "TTL par défaut  : $(cat /proc/sys/net/ipv4/ip_default_ttl)"
+	echo "Horodatage TCP  : $([ "$(cat /proc/sys/net/ipv4/tcp_timestamps)" = 0 ] && echo désactivé || echo ACTIVÉ)"
+	echo "mDNS (avahi)    : $(state avahi-daemon)"
+	echo "Pare-feu        : $(state ufw)"
+	;;
+*)
+	sed -n '3,13p' "$0" | sed 's/^#  \{0,1\}//'
+	exit 1
+	;;
+esac

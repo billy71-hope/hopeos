@@ -1,0 +1,34 @@
+---
+# hopOS — habillage de l'installateur Calamares (remplace l'habillage Debian)
+componentName:   debian
+welcomeStyleCalamares: true
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 800px,580px
+windowPlacement: center
+strings:
+    productName:         hopOS
+    shortProductName:    hopOS
+    version:             1.0.0
+    shortVersion:        1.0.0
+    versionedName:       hopOS 1.0.0
+    shortVersionedName:  hopOS 1.0.0
+    bootloaderEntryName: hopOS
+    productUrl:          https://billy71-hope.github.io/hopos/
+    supportUrl:          https://billy71-hope.github.io/hopos/
+    knownIssuesUrl:      https://github.com/billy71-hope/hopos/issues
+    releaseNotesUrl:     https://github.com/billy71-hope/hopos
+    donateUrl:           https://billy71-hope.github.io/hopos/
+sidebar: widget
+navigation: widget
+images:
+    productLogo:         "debian-logo.png"
+    productIcon:         "debian-logo.png"
+    productWelcome:      "welcome.png"
+slideshow:               "show.qml"
+slideshowAPI: 2
+style:
+   SidebarBackground:        "#1D5FD1"
+   SidebarText:              "#FFFFFF"
+   SidebarTextCurrent:       "#FFFFFF"
+   SidebarBackgroundCurrent: "#12804F"

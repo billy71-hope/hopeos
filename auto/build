@@ -1,0 +1,9 @@
+#!/bin/sh
+# Conserve le VRAI code de sortie de lb build (sinon « | tee » le masque toujours en succès),
+# et ajoute au journal au lieu de l'écraser (reprise après coupure).
+set -u
+RC_FILE=$(mktemp)
+{ lb build noauto "${@}" 2>&1; echo $? > "$RC_FILE"; } | tee -a build.log
+RC=$(cat "$RC_FILE")
+rm -f "$RC_FILE"
+exit "$RC"

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Missions
+Comment=Missions de pentest
+Exec=hopos-missions
+Icon=org.hopos.Missions
+Terminal=false

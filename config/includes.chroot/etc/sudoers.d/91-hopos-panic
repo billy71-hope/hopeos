@@ -1,0 +1,2 @@
+# Bouton panique hopOS : doit fonctionner sans mot de passe (arguments figés)
+%sudo ALL=(root) NOPASSWD: /usr/local/sbin/hopos-panic-root cut, /usr/local/sbin/hopos-panic-root restore, /usr/local/sbin/hopos-panic-root poweroff

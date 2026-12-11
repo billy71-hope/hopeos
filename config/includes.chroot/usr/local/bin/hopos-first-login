@@ -1,0 +1,95 @@
+#!/bin/sh
+# hopOS — réglages de session au premier login :
+# fond d'écran, polices, raccourci hopAI (Super+Espace), thème du terminal, lanceurs bureau.
+MARK="$HOME/.config/hopos/.first-login-done"
+[ -f "$MARK" ] && exit 0
+
+WALL=/usr/share/backgrounds/hopos/hopos-wallpaper.svg
+sleep 4  # laisse xfdesktop et xfsettingsd démarrer
+
+if command -v xfconf-query >/dev/null 2>&1; then
+	# Fond d'écran sur tous les écrans / espaces de travail existants
+	xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E '/last-image$' | while read -r prop; do
+		xfconf-query -c xfce4-desktop -p "$prop" -s "$WALL"
+	done
+	xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E '/image-style$' | while read -r prop; do
+		xfconf-query -c xfce4-desktop -p "$prop" -s 5
+	done
+
+	# Thème hopOS clair (copie renommée du thème clair de la base, voir hopos-rebrand) + icônes bleues
+	if [ -d /usr/share/themes/hopOS-Light ]; then
+		xfconf-query -c xsettings -p /Net/ThemeName -n -t string -s "hopOS-Light"
+		xfconf-query -c xfwm4 -p /general/theme -n -t string -s "hopOS-Light"
+	fi
+	[ -d /usr/share/icons/Flat-Remix-Blue-Light ] && \
+		xfconf-query -c xsettings -p /Net/IconThemeName -n -t string -s "Flat-Remix-Blue-Light"
+	xfconf-query -c xfwm4 -p /general/title_font -n -t string -s "IBM Plex Sans SemiBold 10"
+	# Raccourci hopOS Radar
+	xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>r" \
+		-n -t string -s "hopos-radar"
+	# Outils réseau : Sentinelle, Wi-Fi, Web, Trafic
+	for pair in "<Shift><Super>s:hopos-sentinelle" "<Shift><Super>w:hopos-wifi" \
+		"<Shift><Super>b:hopos-web" "<Shift><Super>t:hopos-trafic" "<Shift><Super>a:hopos-arsenal"; do
+		xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/${pair%%:*}" \
+			-n -t string -s "${pair#*:}"
+	done
+
+	# Polices
+	xfconf-query -c xsettings -p /Gtk/FontName -n -t string -s "IBM Plex Sans 10"
+	xfconf-query -c xsettings -p /Gtk/MonospaceFontName -n -t string -s "IBM Plex Mono 10"
+
+	# Verrouillage automatique de l'écran après 5 min et à la mise en veille
+	xfconf-query -c xfce4-screensaver -p /saver/enabled -n -t bool -s true
+	xfconf-query -c xfce4-screensaver -p /saver/idle-activation/delay -n -t int -s 5
+	xfconf-query -c xfce4-screensaver -p /lock/enabled -n -t bool -s true
+	xfconf-query -c xfce4-screensaver -p /lock/saver-activation/delay -n -t int -s 0
+	xfconf-query -c xfce4-power-manager -p /xfce4-power-manager/lock-screen-suspend-hibernate -n -t bool -s true
+
+	# Raccourcis hopOS
+	xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>space" \
+		-n -t string -s "hopai --listen"
+	xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Shift><Super>Escape" \
+		-n -t string -s "hopos panic"
+	xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>Print" \
+		-n -t string -s "hopos evidence"
+	xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>m" \
+		-n -t string -s "hopos mode mission"
+	xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>c" \
+		-n -t string -s "hopos mode calme"
+	# Super seul : toutes les applications en plein écran (hopOS, Kali, bureau)
+	xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/Super_L" \
+		-n -t string -s "hopos-apps"
+	# Ctrl+H : aide-mémoire des raccourcis hopOS
+	xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Primary>h" \
+		-n -t string -s "hopos-shortcuts"
+fi
+
+# Thème du terminal
+TERMRC="$HOME/.config/xfce4/terminal/terminalrc"
+mkdir -p "$(dirname "$TERMRC")"
+[ -f "$TERMRC" ] || printf '[Configuration]\n' > "$TERMRC"
+sed -i '/^Color\(Foreground\|Background\|Cursor\|Palette\|Bold\|Selection\)/d; /^FontName=/d' "$TERMRC"
+sed -n '/^Color/p' /usr/share/xfce4/terminal/colorschemes/hopos-hopai.theme >> "$TERMRC"
+echo "FontName=IBM Plex Mono 11" >> "$TERMRC"
+
+# Lanceurs sur le bureau (marqués comme fiables pour XFCE ≥ 4.18)
+DESKTOP_DIR=$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")
+mkdir -p "$DESKTOP_DIR"
+for f in hopai.desktop hopos-claude.desktop; do
+	cp "/usr/share/applications/$f" "$DESKTOP_DIR/"
+	chmod +x "$DESKTOP_DIR/$f"
+	if command -v gio >/dev/null 2>&1; then
+		gio set -t string "$DESKTOP_DIR/$f" metadata::xfce-exe-checksum \
+			"$(sha256sum "$DESKTOP_DIR/$f" | cut -d' ' -f1)" 2>/dev/null || true
+	fi
+done
+
+# Antivirus temps réel (service utilisateur)
+systemctl --user enable --now hopos-av-watch.service 2>/dev/null || true
+
+mkdir -p "$(dirname "$MARK")"
+touch "$MARK"
+
+# Aucune application hopOS ne s'ouvre d'elle-même : l'assistant d'accueil (hopos-welcome)
+# se lance depuis la liste des applications, quand l'utilisateur le souhaite.
+exit 0

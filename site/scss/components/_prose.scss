@@ -1,0 +1,19 @@
+// Texte long : sections lisibles, mesure limitée.
+.prose {
+  display: grid;
+  gap: var(--space-12);
+  max-width: var(--measure);
+  padding-bottom: var(--space-16);
+
+  &__section { display: grid; gap: var(--space-4); }
+
+  &__list {
+    display: grid;
+    gap: var(--space-3);
+    padding-left: var(--space-6);
+
+    li::marker { color: var(--color-green); }
+  }
+
+  strong { font-weight: 600; }
+}

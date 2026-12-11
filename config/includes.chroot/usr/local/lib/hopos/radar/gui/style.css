@@ -1,0 +1,188 @@
+/* hopOS — « Salle d'opérations », version claire. Jetons de design et composants partagés
+   par toutes les applications hopOS (Radar, Sentinelle, Wi-Fi, Web, Trafic, Arsenal, Missions,
+   Bouclier, Anonymat, Coffres, Centre).
+
+   Contrastes vérifiés (WCAG AA, texte normal ≥ 4,5:1 sur #FFFFFF et #F3F5F8) :
+   encre #0E1A2B 16,9:1 · secondaire #556275 6,1:1 · bleu #1D5FD1 5,6:1 · vert #12804F 5,0:1
+   ambre #9A5B00 5,6:1 · rouge #C62F2F 5,3:1 · orange #B4470B 5,2:1 */
+
+/* Jetons posés sur la fenêtre : ils s'héritent dans tous les widgets, dialogues et menus. */
+window.radar {
+  /* Couleurs de base */
+  --color-bg: #F3F5F8;            /* fond de fenêtre : gris froid */
+  --color-surface: #FFFFFF;       /* listes, panneaux */
+  --color-surface-2: #EBEFF4;     /* survol, zones secondaires */
+  --color-line: #D8DEE6;          /* filets */
+  --color-text: #0E1A2B;          /* encre marine */
+  --color-muted: #556275;
+  /* Accents */
+  --color-accent: #1D5FD1;        /* bleu : actions, sélection */
+  --color-accent-soft: #E3ECFB;
+  --color-ok: #12804F;            /* vert : protégé, conforme */
+  --color-ok-soft: #E1F3EA;
+  --color-mission: #9A5B00;       /* ambre : mission en cours */
+  --color-mission-soft: #FDF0DC;
+  --color-alert: #C62F2F;         /* rouge : alerte */
+  --color-alert-soft: #FBE6E6;
+  /* Gravités (Radar, Sentinelle, Web) */
+  --color-critique: #C62F2F;
+  --color-haute: #B4470B;
+  --color-moyenne: #9A5B00;
+  --color-faible: #1D5FD1;
+  --color-info: #556275;
+  /* Espacements (grille 4 px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  /* Rayons : petits et différenciés (contrôles 6 px, panneaux 10 px) */
+  --radius-1: 6px;
+  --radius-2: 10px;
+  --radius-pill: 999px;
+  --shadow-1: 0 1px 2px rgba(14, 26, 43, 0.06);
+  /* Typographie : IBM Plex (paquet fonts-ibm-plex) */
+  --font-ui: "IBM Plex Sans", "Inter", sans-serif;
+  --font-title: "IBM Plex Sans Condensed", "IBM Plex Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", "JetBrains Mono", monospace;
+
+  /* Variables de libadwaita alignées sur les jetons hopOS */
+  --window-bg-color: var(--color-bg);
+  --window-fg-color: var(--color-text);
+  --view-bg-color: var(--color-surface);
+  --view-fg-color: var(--color-text);
+  --headerbar-bg-color: var(--color-surface);
+  --headerbar-fg-color: var(--color-text);
+  --headerbar-border-color: var(--color-line);
+  --headerbar-shade-color: transparent;
+  --sidebar-bg-color: var(--color-bg);
+  --sidebar-fg-color: var(--color-text);
+  --card-bg-color: var(--color-surface);
+  --card-fg-color: var(--color-text);
+  --dialog-bg-color: var(--color-surface);
+  --popover-bg-color: var(--color-surface);
+  --accent-bg-color: var(--color-accent);
+  --accent-fg-color: #FFFFFF;
+  --accent-color: var(--color-accent);
+  --destructive-bg-color: var(--color-alert);
+  --destructive-fg-color: #FFFFFF;
+  --destructive-color: var(--color-alert);
+  --success-color: var(--color-ok);
+  --warning-color: var(--color-mission);
+  --error-color: var(--color-alert);
+}
+
+window.radar { font-family: var(--font-ui); font-size: 0.9375rem; background-color: var(--color-bg); color: var(--color-text); }
+/* En-tête : surface blanche unie. Le thème de bureau (copie du thème Kali) dessine un logo
+   sur la poignée de fenêtre (windowhandle) : on le neutralise, fenêtre active ou non. */
+window.radar headerbar, window.radar headerbar:backdrop {
+  background-color: var(--color-surface);
+  background-image: none;
+  box-shadow: inset 0 -1px var(--color-line);
+}
+window.radar windowhandle, window.radar windowhandle:backdrop { background-image: none; }
+window.radar .boxed-list, window.radar list.boxed-list, window.radar row.expander list {
+  background-color: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-line);
+  border-radius: var(--radius-2);
+}
+window.radar button.suggested-action { background-color: var(--color-accent); color: #FFFFFF; }
+window.radar button.suggested-action:hover { background-color: #1A54BA; }
+window.radar button.destructive-action { background-color: var(--color-alert); color: #FFFFFF; }
+window.radar button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+/* En-tête : nom de l'application, sobre */
+.brand {
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--color-text);
+}
+.scan-button { padding-left: var(--space-4); padding-right: var(--space-4); }
+.scan-button, .scan-button:hover { transition: background-color 200ms ease, box-shadow 200ms ease; }
+.scan-button:hover { box-shadow: 0 0 0 3px var(--color-accent-soft); }
+
+/* Barre d'état (bas de fenêtre, Radar) */
+.statusbar {
+  background-color: var(--color-surface);
+  border-top: 1px solid var(--color-line);
+  padding: var(--space-2) var(--space-4);
+}
+.statusbar label { font-size: 0.8125rem; color: var(--color-muted); }
+.statusbar .value { color: var(--color-text); font-weight: 500; }
+
+progressbar.scan trough { min-height: 3px; background-color: transparent; }
+progressbar.scan progress { min-height: 3px; background-color: var(--color-accent); border-radius: 0; }
+
+/* Synthèse */
+.kpi {
+  background-color: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-line);
+  border-radius: var(--radius-2);
+  padding: var(--space-4);
+}
+.kpi .kpi-value { font-family: var(--font-title); font-size: 1.75rem; font-weight: 600; }
+.kpi .kpi-label { font-size: 0.8125rem; color: var(--color-muted); }
+.grade { font-family: var(--font-title); font-weight: 600; font-size: 2.25rem; }
+.grade-A, .grade-B { color: var(--color-ok); }
+.grade-C { color: var(--color-moyenne); }
+.grade-D { color: var(--color-haute); }
+.grade-E { color: var(--color-critique); }
+
+/* Pastilles de gravité (texte + couleur : jamais la couleur seule) */
+label.sev-pill {
+  border-radius: var(--radius-1);
+  padding: 2px var(--space-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+.sev-critique { background-color: var(--color-critique); }
+.sev-haute { background-color: var(--color-haute); }
+.sev-moyenne { background-color: var(--color-moyenne); }
+.sev-faible { background-color: var(--color-faible); }
+label.sev-info { background-color: var(--color-surface-2); color: var(--color-muted); }
+label.sev-aucune { background-color: var(--color-ok); }
+
+.mono { font-family: var(--font-mono); font-size: 0.8125rem; }
+.muted { color: var(--color-muted); }
+.finding-body { padding: var(--space-3) var(--space-4); }
+.finding-body .fix { color: var(--color-ok); }
+.evidence {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  background-color: var(--color-bg);
+  border-radius: var(--radius-1);
+  padding: var(--space-2);
+}
+
+/* Panneau de détail */
+.detail { background-color: var(--color-surface); }
+.detail-title { font-family: var(--font-title); font-size: 1.375rem; font-weight: 600; }
+.detail-ip { font-family: var(--font-mono); color: var(--color-accent); }
+
+/* Fenêtre d'autorisation */
+.legal-note { font-size: 0.8125rem; color: var(--color-muted); }
+
+/* Carte : panneaux flottants */
+.map-card, .map-legend, .map-zoom {
+  background-color: alpha(#FFFFFF, 0.94);
+  box-shadow: 0 0 0 1px var(--color-line), 0 4px 12px rgba(14, 26, 43, 0.08);
+  border-radius: var(--radius-2);
+}
+.map-legend { padding: var(--space-2) var(--space-3); }
+.map-card { padding: var(--space-4); min-width: 280px; }
+.map-card-title { font-family: var(--font-title); font-size: 1.125rem; font-weight: 600; }
+.map-card-sub { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--color-muted); }
+.map-stat {
+  background-color: var(--color-bg);
+  border-radius: var(--radius-1);
+  padding: var(--space-2);
+}
+.map-stat-value { font-family: var(--font-title); font-size: 1.25rem; font-weight: 600; color: var(--color-text); }
+.map-stat-label { font-size: 0.75rem; color: var(--color-muted); }
+.map-legend-title { font-size: 0.8125rem; font-weight: 600; color: var(--color-muted); margin-right: var(--space-1); }
+.map-zoom { padding: var(--space-1); }
+.map-zoom button { min-width: 32px; min-height: 32px; background: none; color: var(--color-text); transition: background-color 150ms ease; }
+.map-zoom button:hover { background-color: var(--color-accent-soft); }

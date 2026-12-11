@@ -1,0 +1,10 @@
+[Unit]
+Description=hopOS — rotation planifiée MAC / nom d'hôte (activée par « hopos rotate enable »)
+
+[Timer]
+OnBootSec=15min
+OnUnitActiveSec=2h
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

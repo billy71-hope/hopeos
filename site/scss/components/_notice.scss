@@ -1,0 +1,11 @@
+.notice {
+  padding: var(--space-4) var(--space-6);
+  border: 1px solid;
+  border-radius: var(--radius-md);
+  max-width: var(--measure);
+
+  &--danger { background: var(--color-red-tint); border-color: #f1b8b2; color: #7a1a12; }
+  &--success { background: var(--color-green-tint); border-color: #a8d8bf; color: #0b5434; }
+
+  strong { font-weight: 600; }
+}

@@ -1,0 +1,16 @@
+#!/bin/sh
+# hopOS — nom d'hôte et fond d'écran par défaut
+set -e
+
+# os-release, issue, motd, GRUB, menus, Firefox : voir hopos-rebrand (hook 0110)
+echo "hopos" > /etc/hostname
+
+# Fond d'écran par défaut (mécanisme desktop-base, utilisé aussi par Kali)
+WALL=/usr/share/backgrounds/hopos/hopos-wallpaper.svg
+if [ -d /usr/share/images/desktop-base ]; then
+	update-alternatives --install /usr/share/images/desktop-base/desktop-background \
+		desktop-background "$WALL" 100
+	update-alternatives --set desktop-background "$WALL"
+fi
+
+chmod 0755 /usr/local/bin/hopos-first-login /usr/local/bin/hopos-claude /usr/local/bin/hopos-hud

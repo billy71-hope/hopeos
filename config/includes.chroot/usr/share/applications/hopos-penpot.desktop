@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Penpot
+Comment=Design d'interfaces open source (application web isolée)
+Exec=hopos-webapp penpot
+Icon=applications-graphics
+Categories=Graphics;
+StartupWMClass=hopos-penpot

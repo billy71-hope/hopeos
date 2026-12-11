@@ -1,0 +1,6 @@
+#!/bin/sh
+# hopOS — liste des applications en plein écran (touche Super). Toutes les applications
+# installées (hopOS, Kali, bureau) avec recherche. Un second appui sur Super ferme la liste.
+pgrep -u "$(id -u)" -x rofi >/dev/null && exec pkill -u "$(id -u)" -x rofi
+exec rofi -show drun -show-icons -drun-display-format "{name}" \
+	-theme /usr/share/hopos/rofi/applications.rasi

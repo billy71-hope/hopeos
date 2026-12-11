@@ -1,0 +1,23 @@
+#!/bin/sh
+# hopOS — développement web et serveurs : installés, mais AUCUN service n'écoute par défaut
+# (poste de pentester : surface d'attaque minimale). Démarrage à la demande :
+#   sudo systemctl start nginx | apache2 | caddy | postgresql | mariadb | redis-server | php*-fpm | docker
+set -eu
+for unit in nginx apache2 caddy postgresql mariadb mysql redis-server docker docker.socket containerd podman.socket; do
+	systemctl disable "$unit" 2>/dev/null || true
+done
+for unit in $(systemctl list-unit-files --no-legend 'php*-fpm.service' 2>/dev/null | cut -d' ' -f1); do
+	systemctl disable "$unit" || true
+done
+chmod 0755 /usr/local/bin/hopos-webapp
+# Point de départ du rappel de mise à jour (HUD)
+mkdir -p /var/lib/hopos && touch /var/lib/hopos/last-update
+# Claude Code : npm récent bloque le script post-installation (mise en place du binaire natif).
+# On l'autorise explicitement pour ce seul paquet officiel, puis on vérifie que « claude » répond.
+if ! claude --version >/dev/null 2>&1; then
+	npm install -g --allow-scripts=@anthropic-ai/claude-code @anthropic-ai/claude-code \
+		|| npm rebuild -g --allow-scripts=@anthropic-ai/claude-code @anthropic-ai/claude-code || true
+	npm cache clean --force >/dev/null 2>&1 || true
+fi
+echo "hopOS : Claude Code $(claude --version 2>/dev/null || echo 'TOUJOURS INDISPONIBLE (installation au premier démarrage)')"
+echo "hopOS : outils de développement installés, services arrêtés."

@@ -1,0 +1,12 @@
+[Unit]
+Description=hopOS — antivirus temps réel (téléchargements et supports amovibles)
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/local/bin/hopos av-watch
+Restart=on-failure
+RestartSec=30
+Nice=10
+
+[Install]
+WantedBy=default.target

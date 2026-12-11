@@ -1,0 +1,9 @@
+# Le dépôt hopOS ne peut fournir QUE les paquets hopos-* : même compromis, il ne
+# pourrait pas remplacer un paquet du système (openssh, sudo, noyau…).
+Package: hopos-*
+Pin: release o=hopOS
+Pin-Priority: 600
+
+Package: *
+Pin: release o=hopOS
+Pin-Priority: -1

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=hopAI
+GenericName=Assistant intelligent
+Comment=Assistant vocal et cybersécurité de hopOS
+Exec=hopai
+Icon=audio-input-microphone
+Terminal=false
+Categories=System;Security;
+Keywords=hopai;assistant;ia;ai;voix;claude;
+StartupNotify=true

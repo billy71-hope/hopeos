@@ -1,0 +1,27 @@
+#!/bin/sh
+# hopOS — installation de Claude Code (CLI officielle Anthropic, paquet npm)
+# Aucune clé ni identifiant n'est intégré : l'utilisateur se connecte au premier lancement.
+set -e
+
+# Pré-téléchargements (./precharger-extras.sh) : utilisés en priorité, sinon Internet.
+EXTRAS=/var/cache/hopos-extras
+[ -x "$EXTRAS/bin/curl" ] && PATH="$EXTRAS/bin:$PATH" && export PATH
+local_first() { # commande pip/pipx : paquets Python locaux d'abord, sinon l'index en ligne
+	if [ -d "$EXTRAS/wheels" ]; then PIP_NO_INDEX=1 PIP_FIND_LINKS="$EXTRAS/wheels" "$@" || "$@"; else "$@"; fi
+}
+
+export npm_config_update_notifier=false
+export npm_config_fund=false
+export npm_config_audit=false
+
+NPM_LOCAL=""
+[ -d "$EXTRAS/npm-cache" ] && NPM_LOCAL="--prefer-offline --cache $EXTRAS/npm-cache"
+# shellcheck disable=SC2086
+if npm install -g $NPM_LOCAL --allow-scripts=@anthropic-ai/claude-code @anthropic-ai/claude-code; then
+	echo "hopOS: Claude Code installé ($(claude --version 2>/dev/null || echo 'version inconnue'))"
+else
+	# Ne bloque pas le build : le lanceur proposera l'installation au premier démarrage
+	echo "hopOS: AVERTISSEMENT — installation npm de Claude Code échouée" >&2
+fi
+
+npm cache clean --force >/dev/null 2>&1 || true

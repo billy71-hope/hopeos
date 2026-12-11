@@ -1,0 +1,94 @@
+// Pied de page : fond bleu nuit, il clôt la page et rassemble les liens par thème.
+.site-footer {
+  --footer-text: #e6ebf0;
+  --footer-muted: #a9b4c0;
+  --footer-line: #2a3846;
+  --footer-link-hover: #8ab4ff;
+
+  padding-block: var(--space-12) var(--space-8);
+  background: var(--color-ink);
+  color: var(--footer-muted);
+  font-size: var(--font-size-sm);
+
+  @include from(lg) { padding-block: var(--space-16) var(--space-8); }
+
+  a {
+    color: var(--footer-text);
+    text-decoration: none;
+
+    &:hover { color: var(--footer-link-hover); text-decoration: underline; }
+    &:focus-visible { outline-color: var(--footer-link-hover); }
+  }
+
+  &__top {
+    display: grid;
+    gap: var(--space-12);
+
+    @include from(lg) { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-16); }
+  }
+
+  &__brand {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+
+    p { max-width: 28rem; font-size: var(--font-size-base); }
+  }
+
+  &__logo {
+    display: block;
+    height: 3.25rem;
+    width: auto;
+  }
+
+  &__nav {
+    display: grid;
+    gap: var(--space-8);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    @include from(md) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  &__group {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+
+    ul { list-style: none; display: grid; gap: var(--space-2); }
+    li a { display: inline-block; padding-block: var(--space-1); }
+  }
+
+  &__title {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: 0;
+  }
+
+  &__key {
+    margin-top: var(--space-2);
+    line-height: 1.5;
+
+    code {
+      display: inline-block;
+      margin-top: var(--space-1);
+      padding: 0;
+      background: none;
+      color: var(--footer-text);
+      font-size: 0.8125rem;
+    }
+  }
+
+  &__bottom {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-12);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--footer-line);
+
+    @include from(md) { grid-template-columns: auto 1fr; gap: var(--space-8); }
+
+    p:last-child { @include from(md) { justify-self: end; text-align: right; } }
+  }
+}
+

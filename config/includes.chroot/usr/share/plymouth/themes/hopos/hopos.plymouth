@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=hopOS
+Description=Démarrage hopOS — logo hopOS, progression et saisie du code de chiffrement
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/hopos
+ScriptFile=/usr/share/plymouth/themes/hopos/hopos.script

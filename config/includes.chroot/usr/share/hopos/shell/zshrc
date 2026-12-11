@@ -1,0 +1,21 @@
+# hopOS — configuration zsh de base (chargée par ~/.zshrc).
+# Historique partagé, complétion, suggestions et coloration si les paquets sont présents.
+HISTFILE=~/.zsh_history
+HISTSIZE=10000
+SAVEHIST=20000
+setopt appendinteractivecomments interactivecomments autocd extendedglob hist_expire_dups_first \
+	hist_ignore_dups hist_ignore_space hist_verify share_history notify numericglobsort promptsubst
+WORDCHARS=${WORDCHARS//\/}
+bindkey -e
+bindkey '^[[1;5C' forward-word
+bindkey '^[[1;5D' backward-word
+bindkey '^[[3~' delete-char
+bindkey '^[[H' beginning-of-line
+bindkey '^[[F' end-of-line
+autoload -Uz compinit && compinit -d ~/.cache/zcompdump
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+alias ls='ls --color=auto' grep='grep --color=auto' ip='ip --color=auto' ll='ls -lh' la='ls -lAh'
+[ -r /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh ] && . /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+[ -r /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ] && . /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh

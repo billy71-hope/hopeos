@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:">
+<meta name="referrer" content="no-referrer">
+<title>Monter son serveur VPN WireGuard — hopOS</title>
+<style>
+:root {
+  --color-bg: #05080F; --color-surface: #0B1220; --color-surface-2: #111A2E;
+  --color-line: rgba(148, 163, 184, 0.16); --color-accent: #22D3EE; --color-accent-soft: rgba(34, 211, 238, 0.12);
+  --color-text: #E2E8F0; --color-muted: #94A3B8; --color-warn: #FBBF24;
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-6: 1.5rem; --space-8: 2rem;
+  --radius-1: 0.375rem; --radius-2: 0.75rem;
+  --font-ui: "Inter", system-ui, sans-serif; --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-title: "Orbitron", "Inter", sans-serif;
+  --text-sm: 0.875rem; --text-base: 1rem; --text-lg: 1.25rem; --text-xl: 1.5rem; --text-2xl: 2rem;
+}
+* { box-sizing: border-box; }
+html { background: var(--color-bg); color: var(--color-text); font: var(--text-base)/1.65 var(--font-ui); }
+body { margin: 0; padding: var(--space-6) var(--space-4); }
+main { max-width: 52rem; margin: 0 auto; }
+h1 { font: 700 var(--text-xl)/1.25 var(--font-title); color: var(--color-accent); letter-spacing: 0.02em; margin: 0 0 var(--space-6); }
+h2 { font: 700 var(--text-lg)/1.3 var(--font-title); margin: var(--space-8) 0 var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--color-line); }
+h3 { font-size: var(--text-base); color: var(--color-accent); margin: var(--space-6) 0 var(--space-2); }
+p, li { color: var(--color-text); }
+a { color: var(--color-accent); text-underline-offset: 0.2em; transition: color 150ms ease; }
+a:hover { color: #67E8F9; }
+a:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: var(--radius-1); }
+strong { color: #F8FAFC; }
+code { font: var(--text-sm) var(--font-mono); background: var(--color-surface-2); padding: 0.1em 0.4em; border-radius: var(--radius-1); }
+pre { margin: var(--space-4) 0; padding: var(--space-3) var(--space-4); overflow-x: auto; background: var(--color-surface);
+  border: 1px solid var(--color-line); border-radius: var(--radius-2); }
+pre code { background: none; padding: 0; font-size: var(--text-sm); line-height: 1.6; color: #CFFAFE; }
+blockquote { margin: var(--space-4) 0; padding: var(--space-3) var(--space-4); background: var(--color-accent-soft);
+  border-left: 3px solid var(--color-accent); border-radius: 0 var(--radius-2) var(--radius-2) 0; }
+blockquote p { margin: 0; }
+hr { display: none; }
+.table { overflow-x: auto; margin: var(--space-4) 0; border: 1px solid var(--color-line); border-radius: var(--radius-2); }
+table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+th, td { text-align: left; padding: var(--space-2) var(--space-3); vertical-align: top; }
+th { background: var(--color-surface-2); color: var(--color-muted); font-weight: 600; }
+tr + tr td { border-top: 1px solid var(--color-line); }
+td { background: var(--color-surface); }
+ol, ul { padding-left: var(--space-6); }
+footer { max-width: 52rem; margin: var(--space-8) auto 0; color: var(--color-muted); font-size: var(--text-sm); }
+@media (min-width: 48rem) { body { padding: var(--space-8) var(--space-6); } h1 { font-size: var(--text-2xl); } }
+@media print { html { background: #fff; color: #000; } h1, h2, h3, a, strong, p, li { color: #000; } td, th { background: #fff; } }
+</style>
+</head>
+<body>
+<main>
+<h1 id="monter-son-propre-serveur-vpn-wireguard">Monter son propre serveur VPN WireGuard</h1>
+<blockquote>
+<p><strong>En bref</strong> : en 15 minutes, vous installez un VPN <strong>qui n'appartient qu'à vous</strong> sur un petit serveur loué (environ 4 à 6 € par mois) ou sur une machine chez vous. Un script fait tout le travail ; vous importez ensuite le fichier obtenu dans <strong>hopOS Anonymat → VPN</strong>.</p>
+</blockquote>
+<p><strong>Sommaire</strong></p>
+<ol>
+<li><a href="#1-pourquoi-son-propre-serveur">Pourquoi son propre serveur ?</a></li>
+<li><a href="#2-ce-quil-vous-faut">Ce qu'il vous faut</a></li>
+<li><a href="#3-option-a-serveur-loue-vps">Option A : serveur loué (VPS)</a></li>
+<li><a href="#4-option-b-serveur-a-la-maison">Option B : serveur à la maison</a></li>
+<li><a href="#5-installer-le-serveur">Installer le serveur</a></li>
+<li><a href="#6-connecter-hopos">Connecter hopOS</a></li>
+<li><a href="#7-ajouter-un-telephone-ou-un-autre-pc">Ajouter un téléphone ou un autre PC</a></li>
+<li><a href="#8-securiser-et-entretenir-le-serveur">Sécuriser et entretenir le serveur</a></li>
+<li><a href="#9-retirer-un-appareil">Retirer un appareil</a></li>
+<li><a href="#10-depannage">Dépannage</a></li>
+<li><a href="#11-installation-manuelle-pour-comprendre">Installation manuelle (pour comprendre)</a></li>
+</ol>
+<hr>
+<h2 id="1-pourquoi-son-propre-serveur">1. Pourquoi son propre serveur ?</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th></th>
+<th>VPN commercial (Mullvad, Proton…)</th>
+<th>Votre serveur WireGuard</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qui voit votre trafic ?</td>
+<td>Le fournisseur (sur promesse de « no log »)</td>
+<td><strong>Vous seul</strong> (et l'hébergeur du serveur, qui voit du trafic chiffré sortant)</td>
+</tr>
+<tr>
+<td>Adresse IP de sortie</td>
+<td>Partagée avec des milliers d'utilisateurs</td>
+<td><strong>Fixe et à vous</strong> (utile pour l'autoriser chez un client)</td>
+</tr>
+<tr>
+<td>Anonymat face aux sites</td>
+<td>Bon (IP partagée)</td>
+<td>Faible : l'IP est liée à votre compte chez l'hébergeur</td>
+</tr>
+<tr>
+<td>Coût</td>
+<td>5 à 10 € par mois</td>
+<td>4 à 6 € par mois (VPS) ou gratuit (maison)</td>
+</tr>
+<tr>
+<td>Usage idéal</td>
+<td>Anonymat, changer de pays</td>
+<td><strong>Wi-Fi public sûr</strong>, IP fixe pour les missions, accès à votre réseau</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>À retenir</strong> : votre propre serveur protège vos connexions sur les réseaux non fiables (hôtel, gare, client) et vous donne une IP fixe. Pour être <strong>anonyme</strong> face aux sites, préférez Tor ou un VPN commercial.</p>
+</blockquote>
+<hr>
+<h2 id="2-ce-quil-vous-faut">2. Ce qu'il vous faut</h2>
+<ul>
+<li>Un serveur sous <strong>Debian 12 ou plus récent</strong>, ou <strong>Ubuntu 22.04 ou plus récent</strong>, avec un accès root en SSH ;</li>
+<li>son <strong>port UDP 51820</strong> joignable depuis Internet ;</li>
+<li>environ <strong>15 minutes</strong>.</li>
+</ul>
+<p>Le script d'installation est fourni avec hopOS :
+<code>/usr/share/hopos/vpn/installer-serveur-wireguard.sh</code></p>
+<hr>
+<h2 id="3-option-a-serveur-loue-vps">3. Option A : serveur loué (VPS)</h2>
+<p>C'est l'option la plus simple et la plus fiable.</p>
+<ol>
+<li>Louez le plus petit <strong>VPS</strong> chez un hébergeur (OVHcloud, Hetzner, Scaleway, Infomaniak…) : 1 processeur et 1 Go de mémoire suffisent largement. Choisissez <strong>Debian 12</strong> et un pays proche de vous (meilleur débit).</li>
+<li>À la création, ajoutez votre <strong>clé SSH</strong> plutôt qu'un mot de passe (création ci-dessous si vous n'en avez pas).</li>
+<li>Notez l'<strong>adresse IP publique</strong> du serveur (ex. <code>203.0.113.10</code>).</li>
+<li>Si l'hébergeur propose un <strong>pare-feu réseau</strong> (« security group »), ouvrez <strong>UDP 51820</strong> en entrée, en plus de <strong>TCP 22</strong> (SSH).</li>
+</ol>
+<p>Créer une clé SSH sur hopOS (une seule fois) :</p>
+<pre><code class="language-sh">ssh-keygen -t ed25519
+cat ~/.ssh/id_ed25519.pub     # à coller dans l'interface de l'hébergeur
+</code></pre>
+<hr>
+<h2 id="4-option-b-serveur-a-la-maison">4. Option B : serveur à la maison</h2>
+<p>Un vieux PC, un mini-PC ou un Raspberry Pi sous Debian fait l'affaire, s'il reste <strong>allumé en permanence</strong>.</p>
+<ol>
+<li>Donnez-lui une <strong>adresse fixe</strong> sur votre réseau local (réglage « bail DHCP statique » de la box).</li>
+<li>Dans la box, <strong>redirigez le port UDP 51820</strong> vers cette adresse (menu NAT/PAT ou « redirection de ports »).</li>
+<li>Votre IP publique change-t-elle ? Créez un nom <strong>DynDNS</strong> gratuit (DuckDNS, No-IP, ou celui de votre box), par exemple <code>monvpn.duckdns.org</code>.</li>
+<li>Lors de l'installation, indiquez cette adresse avec <code>WG_ENDPOINT</code> (voir ci-dessous).</li>
+</ol>
+<blockquote>
+<p>Certaines offres Internet (4G/5G, fibre en CGNAT) ne permettent pas de recevoir des connexions : choisissez alors l'option A.</p>
+</blockquote>
+<hr>
+<h2 id="5-installer-le-serveur">5. Installer le serveur</h2>
+<p>Depuis hopOS, <strong>copiez le script</strong> sur le serveur, puis lancez-le :</p>
+<pre><code class="language-sh">scp /usr/share/hopos/vpn/installer-serveur-wireguard.sh root@203.0.113.10:
+ssh root@203.0.113.10
+sh installer-serveur-wireguard.sh
+</code></pre>
+<p>Serveur <strong>à la maison</strong> (derrière une box) : précisez l'adresse publique ou le nom DynDNS.</p>
+<pre><code class="language-sh">WG_ENDPOINT=monvpn.duckdns.org sh installer-serveur-wireguard.sh
+</code></pre>
+<p>Le script :</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Étape</th>
+<th>Détail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Installe</td>
+<td>WireGuard, nftables, Unbound (DNS privé), qrencode</td>
+</tr>
+<tr>
+<td>Crée le serveur</td>
+<td>Interface <code>wg0</code>, réseau <code>10.66.66.0/24</code> (et IPv6 si le serveur en a), clés générées sur place</td>
+</tr>
+<tr>
+<td>Configure le routage</td>
+<td>Partage de connexion (NAT) uniquement pour le tunnel, persistant au redémarrage</td>
+</tr>
+<tr>
+<td>Installe un DNS privé</td>
+<td>Unbound, joignable <strong>seulement</strong> depuis le tunnel : vos requêtes DNS ne passent par aucun tiers</td>
+</tr>
+<tr>
+<td>Adapte UFW</td>
+<td>S'il est actif : ouverture du port et du routage du tunnel</td>
+</tr>
+<tr>
+<td>Crée votre premier appareil</td>
+<td><code>/root/hopos-vpn/hopos.conf</code>, avec clé pré-partagée (protection supplémentaire)</td>
+</tr>
+<tr>
+<td>Vérifie</td>
+<td>Affiche ✔ ou ✘ pour WireGuard, le DNS et le routage</td>
+</tr>
+</tbody>
+</table></div>
+<p>Port différent (si 51820 est bloqué) : <code>WG_PORT=443 sh installer-serveur-wireguard.sh</code>.</p>
+<hr>
+<h2 id="6-connecter-hopos">6. Connecter hopOS</h2>
+<p>Récupérez d'abord le fichier de l'appareil (commande à taper sur hopOS) :</p>
+<pre><code class="language-sh">scp root@203.0.113.10:/root/hopos-vpn/hopos.conf ~/
+</code></pre>
+<p>Puis :</p>
+<ol>
+<li>Ouvrez <strong>hopOS Anonymat</strong> → onglet <strong>VPN</strong> → nommez-le (ex. <code>maison</code>) → <strong>Choisir un fichier</strong> → sélectionnez <code>hopos.conf</code>. Votre mot de passe est demandé une fois.</li>
+<li>Cliquez sur <strong>Connecter</strong>.</li>
+<li>Activez <strong>Coupe-circuit automatique</strong> : si le VPN tombe, rien ne sort en clair.</li>
+<li>Cliquez sur <strong>Tester</strong> (anti-fuite) : tout doit être vert.</li>
+<li><strong>Supprimez la copie</strong> du fichier, qui contient votre clé privée : <code>rm ~/hopos.conf</code>.</li>
+</ol>
+<p>En ligne de commande, l'équivalent :</p>
+<pre><code class="language-sh">sudo hopos vpn import --file ~/hopos.conf --name maison
+hopos vpn up maison
+sudo hopos vpn auto on
+hopos leaktest
+</code></pre>
+<hr>
+<h2 id="7-ajouter-un-telephone-ou-un-autre-pc">7. Ajouter un téléphone ou un autre PC</h2>
+<p><strong>Un fichier par appareil</strong> : ne partagez jamais le même entre deux appareils.</p>
+<pre><code class="language-sh">ssh root@203.0.113.10
+sh installer-serveur-wireguard.sh telephone
+qrencode -t ansiutf8 &lt; /root/hopos-vpn/telephone.conf
+</code></pre>
+<p>Sur le téléphone : application <strong>WireGuard</strong> (officielle) → <strong>+</strong> → <strong>Scanner un QR code</strong>.</p>
+<hr>
+<h2 id="8-securiser-et-entretenir-le-serveur">8. Sécuriser et entretenir le serveur</h2>
+<p>Un serveur exposé sur Internet doit être entretenu. À faire <strong>une fois</strong> :</p>
+<pre><code class="language-sh"># Mises à jour de sécurité automatiques
+apt install -y unattended-upgrades &amp;&amp; dpkg-reconfigure -plow unattended-upgrades
+
+# SSH : connexion par clé uniquement (vérifiez d'abord que votre clé fonctionne !)
+sed -i 's/^#\?PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config
+systemctl reload ssh
+
+# Bannissement des attaques par force brute sur SSH
+apt install -y fail2ban
+</code></pre>
+<p>Ensuite, <strong>chaque mois</strong> : <code>apt update &amp;&amp; apt full-upgrade</code>, puis redémarrez si un nouveau noyau a été installé.</p>
+<p>Commandes utiles <strong>sur le serveur</strong> :</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Commande</th>
+<th>Effet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>wg show</code></td>
+<td>Appareils connectés, dernière poignée de main, volume échangé</td>
+</tr>
+<tr>
+<td><code>systemctl status wg-quick@wg0</code></td>
+<td>État du service VPN</td>
+</tr>
+<tr>
+<td><code>journalctl -u wg-quick@wg0</code></td>
+<td>Journal du service</td>
+</tr>
+<tr>
+<td><code>ls /root/hopos-vpn/</code></td>
+<td>Fichiers des appareils créés</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="9-retirer-un-appareil">9. Retirer un appareil</h2>
+<p>Appareil perdu ou volé : retirez-le <strong>immédiatement</strong>.</p>
+<ol>
+<li>Sur le serveur, ouvrez <code>/etc/wireguard/wg0.conf</code> et supprimez le bloc <code># Appareil : &lt;nom&gt;</code> suivi de son <code>[Peer]</code> (4 lignes).</li>
+<li>Supprimez son fichier : <code>rm /root/hopos-vpn/&lt;nom&gt;.conf</code>.</li>
+<li>Appliquez sans couper les autres appareils :</li>
+</ol>
+<pre><code class="language-sh">wg-quick strip wg0 &gt; /tmp/wg0 &amp;&amp; wg syncconf wg0 /tmp/wg0 &amp;&amp; rm /tmp/wg0
+</code></pre>
+<hr>
+<h2 id="10-depannage">10. Dépannage</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Cause probable et solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>« Connexion impossible » ou aucune poignée de main (<code>wg show</code> sur le serveur)</td>
+<td>Port UDP fermé : pare-feu de l'hébergeur, redirection de la box, ou réseau qui bloque l'UDP. Essayez <code>WG_PORT=443</code></td>
+</tr>
+<tr>
+<td>Connecté, mais aucun site ne s'ouvre</td>
+<td>Sur le serveur, <code>sysctl net.ipv4.ip_forward</code> doit valoir 1 ; vérifiez <code>nft list table inet hopos_wg</code></td>
+</tr>
+<tr>
+<td>Les sites s'ouvrent par leur IP mais pas par leur nom</td>
+<td>DNS : <code>systemctl status unbound</code> sur le serveur</td>
+</tr>
+<tr>
+<td>Plus aucun réseau après une déconnexion du VPN</td>
+<td>C'est le <strong>coupe-circuit</strong> qui fonctionne : reconnectez le VPN, ou désactivez-le (Bouclier → Coupe-circuit → Désactiver)</td>
+</tr>
+<tr>
+<td>Le script s'arrête sur « derrière une box ou un NAT »</td>
+<td>Relancez avec <code>WG_ENDPOINT=&lt;IP publique ou nom DynDNS&gt;</code> (voir section 4)</td>
+</tr>
+<tr>
+<td>Débit faible</td>
+<td>Choisissez un serveur plus proche ; WireGuard lui-même est très rapide</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="11-installation-manuelle-pour-comprendre">11. Installation manuelle (pour comprendre)</h2>
+<p>Le script ne fait rien de magique. Voici l'essentiel, à adapter :</p>
+<pre><code class="language-ini"># /etc/wireguard/wg0.conf (serveur)
+[Interface]
+Address = 10.66.66.1/24
+ListenPort = 51820
+PrivateKey = &lt;clé privée du serveur : wg genkey&gt;
+PostUp = nft -f /etc/wireguard/hopos-nat.nft
+PostDown = nft delete table inet hopos_wg
+
+[Peer]
+PublicKey = &lt;clé publique de l'appareil&gt;
+PresharedKey = &lt;wg genpsk&gt;
+AllowedIPs = 10.66.66.2/32
+</code></pre>
+<pre><code class="language-ini"># Fichier de l'appareil (client)
+[Interface]
+PrivateKey = &lt;clé privée de l'appareil&gt;
+Address = 10.66.66.2/32
+DNS = 10.66.66.1
+
+[Peer]
+PublicKey = &lt;clé publique du serveur&gt;
+PresharedKey = &lt;la même que ci-dessus&gt;
+Endpoint = 203.0.113.10:51820
+AllowedIPs = 0.0.0.0/0, ::/0
+PersistentKeepalive = 25
+</code></pre>
+<p><code>AllowedIPs = 0.0.0.0/0, ::/0</code> côté appareil fait passer <strong>tout</strong> le trafic, IPv6 compris, dans le tunnel : aucune fuite hors VPN.</p>
+<hr>
+<p><strong>Rappel légal</strong> : un VPN protège vos communications ; il ne rend pas légales des actions qui ne le sont pas. N'utilisez votre serveur que pour vos propres usages et vos missions autorisées. Retour au <a href="guide-utilisateur.html">guide d'utilisation</a>.</p>
+</main>
+<footer>hopOS 1.0.0 · guide hors ligne · /usr/share/doc/hopos/vpn-wireguard-serveur.html</footer>
+</body>
+</html>

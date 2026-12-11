@@ -1,0 +1,17 @@
+#!/bin/sh
+# hopOS — application web dans une fenêtre dédiée : profil Chrome séparé et persistant
+# (sessions conservées), isolé de votre navigation habituelle.
+#   hopos-webapp figma | notion | penpot
+set -eu
+case "${1:-}" in
+	figma)  URL="https://www.figma.com/files" ;;
+	notion) URL="https://www.notion.so" ;;
+	penpot) URL="https://design.penpot.app" ;;
+	*) echo "usage : hopos-webapp figma|notion|penpot" >&2; exit 2 ;;
+esac
+CHROME=$(command -v google-chrome-stable || command -v google-chrome || true)
+[ -n "$CHROME" ] || { echo "hopos-webapp : Google Chrome est absent." >&2; exit 1; }
+PROFILE="$HOME/.local/share/hopos/webapps/$1"
+mkdir -p "$PROFILE" && chmod 700 "$HOME/.local/share/hopos/webapps" "$PROFILE"
+exec "$CHROME" --user-data-dir="$PROFILE" --class="hopos-$1" --no-first-run \
+	--no-default-browser-check --app="$URL"

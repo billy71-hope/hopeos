@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""hopOS — ajoute « hopOS — amnésique (RAM) » : système copié en mémoire (toram),
+aucune écriture disque (pas de swap, pas de montage automatique). Sans effet si le
+format du menu n'est pas reconnu."""
+import re
+from pathlib import Path
+
+EXTRA = " toram noswap noautomount"
+
+def patch_grub(path: Path) -> None:
+    text = path.read_text()
+    if "amnésique" in text:
+        return
+    # Une entrée va de « menuentry ... { » jusqu'à la ligne qui ne contient que « } ».
+    # (Ne pas s'arrêter au premier « } » : la ligne linux contient ${iso_path}.)
+    m = re.search(r'(?ms)^menuentry\s+"[^"]*"[^\n]*\{\n(?:(?!^\}).)*?boot=live.*?^\}[ \t]*$', text)
+    if not m:
+        print(f"[amnésique] aucune entrée live dans {path}")
+        return
+    block = m.group(0)
+    new = re.sub(r'menuentry\s+"[^"]*"', 'menuentry "hopOS — amnésique (RAM, aucune trace)"', block, count=1)
+    new = re.sub(r"\s--hotkey=\S+", "", new)
+    new = re.sub(r"(boot=live[^\n]*)", lambda x: x.group(1) + EXTRA, new, count=1)
+    path.write_text(text[:m.end()] + "\n\n" + new + text[m.end():])
+    print(f"[amnésique] entrée ajoutée à {path}")
+
+def patch_isolinux(path: Path) -> None:
+    text = path.read_text()
+    if "amnesique" in text:
+        return
+    m = re.search(r"(?ms)^label\s+\S+\n(?:(?!^label).)*?append[^\n]*boot=live[^\n]*\n", text)
+    if not m:
+        return
+    block = m.group(0)
+    new = re.sub(r"^label\s+\S+", "label amnesique", block, count=1, flags=re.M)
+    new = re.sub(r"(?m)^(\s*menu label\s+).*$", r"\1hopOS — amnesique (RAM)", new, count=1)
+    new = re.sub(r"(?m)^\s*menu default\s*\n", "", new)
+    new = re.sub(r"(append[^\n]*boot=live[^\n]*)", lambda x: x.group(1) + EXTRA, new, count=1)
+    path.write_text(text[:m.end()] + "\n" + new + text[m.end():])
+    print(f"[amnésique] entrée ajoutée à {path}")
+
+for p in Path(".").glob("boot/grub/*.cfg"):
+    patch_grub(p)
+for p in list(Path(".").glob("isolinux/*.cfg")) + list(Path(".").glob("syslinux/*.cfg")):
+    patch_isolinux(p)

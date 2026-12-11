@@ -1,0 +1,42 @@
+#!/bin/sh
+# hopOS — outils OSINT absents des dépôts Kali : versions figées, binaires vérifiés (SHA-256),
+# outils Python isolés chacun dans leur environnement (pipx). Un échec réseau n'arrête pas
+# la construction ; une empreinte invalide, si.
+set -eu
+# Édition légère : outils installés après l'installation (hopos-outils-debian, hopos-outils).
+if [ "$(cat /etc/hopos/edition 2>/dev/null)" = legere ]; then
+	echo "hopOS (édition légère) : outils OSINT supplémentaires non intégrés à l'ISO."
+	exit 0
+fi
+
+# Pré-téléchargements (./precharger-extras.sh) : utilisés en priorité, sinon Internet.
+EXTRAS=/var/cache/hopos-extras
+[ -x "$EXTRAS/bin/curl" ] && PATH="$EXTRAS/bin:$PATH" && export PATH
+local_first() { # commande pip/pipx : paquets Python locaux d'abord, sinon l'index en ligne
+	if [ -d "$EXTRAS/wheels" ]; then PIP_NO_INDEX=1 PIP_FIND_LINKS="$EXTRAS/wheels" "$@" || "$@"; else "$@"; fi
+}
+export PIPX_HOME=/opt/pipx PIPX_BIN_DIR=/usr/local/bin PIPX_MAN_DIR=/usr/local/share/man
+export PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_CACHE_DIR=1
+
+for spec in holehe==1.61 maigret==0.6.7 ghunt==2.3.4 toutatis==1.31 socialscan==2.0.1 frida-tools==14.13.2; do
+	local_first pipx install "$spec" || echo "AVERTISSEMENT : $spec non installé" >&2
+done
+chmod -R go=rX /opt/pipx 2>/dev/null || true
+
+TMP=$(mktemp -d)
+fetch() { # url sha256 fichier-dans-l'archive
+	if curl -fsSL --retry 5 -o "$TMP/a.tgz" "$1"; then
+		echo "$2  $TMP/a.tgz" | sha256sum -c -
+		tar -xzf "$TMP/a.tgz" -C "$TMP" "$3"
+		install -m 0755 "$TMP/$3" "/usr/local/bin/$3"
+	else
+		echo "AVERTISSEMENT : $3 non téléchargé" >&2
+	fi
+	rm -f "$TMP/a.tgz"
+}
+fetch https://github.com/sundowndev/phoneinfoga/releases/download/v2.11.0/phoneinfoga_Linux_x86_64.tar.gz \
+	6173dfc4ec009a6fe688068bac5a250646f5a8f56409098f5edcc7e404b12a52 phoneinfoga
+fetch https://github.com/tomnomnom/waybackurls/releases/download/v0.1.0/waybackurls-linux-amd64-0.1.0.tgz \
+	884786132d11c8eb838fc88626dad96494207c79e436a72870a7d69f147500a6 waybackurls
+rm -rf "$TMP"
+echo "hopOS : outils OSINT supplémentaires installés."

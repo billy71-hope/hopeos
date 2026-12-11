@@ -1,0 +1,5 @@
+#!/bin/sh
+# hopOS — retire de l'image les pré-téléchargements utilisés pendant le build.
+set -e
+rm -rf /var/cache/hopos-extras
+echo "hopOS : pré-téléchargements retirés de l'image."

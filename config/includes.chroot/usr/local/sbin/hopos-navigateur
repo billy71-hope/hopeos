@@ -1,0 +1,84 @@
+#!/bin/sh
+# hopos-navigateur — Google Chrome comme navigateur de hopOS, à la place de Firefox.
+#   hopos-navigateur depot      dépôt officiel de Google (clé vérifiée), sans réseau
+#   hopos-navigateur installer  dépôt + installation de Chrome + retrait de Firefox + par défaut
+#   hopos-navigateur defaut     Chrome navigateur par défaut (système et utilisateurs)
+set -eu
+[ "$(id -u)" -eq 0 ] || { echo "hopos-navigateur : à lancer avec sudo." >&2; exit 1; }
+
+CLE_SRC=/usr/share/hopos/navigateur/google-chrome.gpg
+CLE=/usr/share/keyrings/google-chrome.gpg
+# Empreinte de la clé officielle de signature des paquets Google pour Linux
+EMPREINTE=EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796
+SOURCES=/etc/apt/sources.list.d/google-chrome.sources
+CHROME=/usr/bin/google-chrome-stable
+
+depot() {
+	# Mêmes fichiers que ceux que Chrome gère lui-même ensuite : aucun doublon de dépôt.
+	if ! gpg --show-keys --with-colons "$CLE_SRC" 2>/dev/null | grep -q "^fpr:::::::::$EMPREINTE:"; then
+		echo "Clé Google inattendue : dépôt non ajouté." >&2; exit 1
+	fi
+	[ -s "$CLE" ] || install -m 0644 "$CLE_SRC" "$CLE"
+	rm -f /etc/apt/sources.list.d/google-chrome.list
+	[ -f "$SOURCES" ] || cat > "$SOURCES" <<'SRC'
+### THIS FILE IS AUTOMATICALLY CONFIGURED ###
+# Changes to this file will not be preserved.
+# This file will not be recreated if removed.
+X-Repolib-Name: Google Chrome
+Types: deb
+URIs: https://dl.google.com/linux/chrome-stable/deb/
+Suites: stable
+Components: main
+Architectures: amd64
+Signed-By: /usr/share/keyrings/google-chrome.gpg
+SRC
+}
+
+defaut() {
+	[ -x "$CHROME" ] || { echo "Chrome n'est pas installé : sudo hopos-navigateur installer" >&2; return 1; }
+	update-alternatives --set x-www-browser "$CHROME" >/dev/null 2>&1 || true
+	update-alternatives --set gnome-www-browser "$CHROME" >/dev/null 2>&1 || true
+	# Réglages de chaque utilisateur : les liens vers Firefox pointent vers Chrome.
+	getent passwd | while IFS=: read -r nom _ uid _ _ home _; do
+		[ "$uid" -ge 1000 ] && [ "$uid" -lt 60000 ] || continue
+		f="$home/.config/mimeapps.list"
+		[ -f "$f" ] && sed -i 's/firefox-esr\.desktop/google-chrome.desktop/g; s/firefox\.desktop/google-chrome.desktop/g' "$f"
+		: "$nom"
+	done
+	echo "Chrome est le navigateur par défaut."
+}
+
+retirer_firefox() {
+	dpkg-query -W -f '${Status}' firefox-esr 2>/dev/null | grep -q "installed" || return 0
+	# kali-desktop-core demande « firefox-esr | firefox » : hopos-navigateur fournit « firefox »,
+	# donc rien d'autre n'est retiré avec Firefox.
+	PAQ=$(dpkg-query -W -f '${Package} ${Status}\n' 'firefox-esr*' 2>/dev/null | awk '/ installed$/{print $1}')
+	# shellcheck disable=SC2086
+	DEBIAN_FRONTEND=noninteractive apt-get purge -y $PAQ
+	# Restes du bac à sable Firejail et des réglages hopOS pour Firefox
+	update-alternatives --remove x-www-browser /usr/local/bin/firefox-esr >/dev/null 2>&1 || true
+	[ -L /usr/local/bin/firefox-esr ] && rm -f /usr/local/bin/firefox-esr
+	rm -f /usr/local/share/applications/firefox-esr.desktop
+	for f in /usr/lib/firefox-esr/distribution/distribution.ini /usr/lib/firefox-esr/distribution/policies.json \
+	         /usr/share/firefox-esr/distribution/distribution.ini; do
+		if [ "$(dpkg-divert --truename "$f" 2>/dev/null)" = "$f.base" ]; then
+			dpkg-divert --quiet --local --remove "$f" || true
+		fi
+		rm -f "$f" "$f.base"
+	done
+	rmdir -p /usr/lib/firefox-esr/distribution /usr/share/firefox-esr/distribution 2>/dev/null || true
+	echo "Firefox retiré."
+}
+
+case "${1:-}" in
+	depot) depot ;;
+	defaut) defaut ;;
+	installer)
+		depot
+		apt-get update
+		DEBIAN_FRONTEND=noninteractive apt-get install -y google-chrome-stable
+		retirer_firefox
+		defaut
+		;;
+	*) sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+esac

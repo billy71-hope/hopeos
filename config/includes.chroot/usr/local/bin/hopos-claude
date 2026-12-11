@@ -1,0 +1,22 @@
+#!/bin/sh
+# hopOS — lanceur Claude Code
+# Ouvre Claude Code dans le dossier personnel ; propose l'installation si absent.
+cd "$HOME" || exit 1
+
+if ! command -v claude >/dev/null 2>&1; then
+	echo "Claude Code n'est pas installé."
+	printf "L'installer maintenant via npm (connexion Internet + mot de passe sudo requis) ? [o/N] "
+	read -r answer
+	case "$answer" in
+		o|O|oui|y|Y) sudo npm install -g @anthropic-ai/claude-code || { echo "Échec de l'installation."; read -r _; exit 1; } ;;
+		*) exit 0 ;;
+	esac
+fi
+
+echo "Claude Code — au premier lancement, suivez les instructions pour vous connecter."
+echo
+claude
+status=$?
+echo
+printf "Session terminée (code %s). Appuyez sur Entrée pour fermer." "$status"
+read -r _

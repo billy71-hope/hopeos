@@ -1,0 +1,14 @@
+[Unit]
+Description=hopOS — nom d'hôte aléatoire à chaque démarrage (OPSEC)
+DefaultDependencies=no
+After=local-fs.target live-config.service
+Before=network-pre.target NetworkManager.service display-manager.service
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/hopos-stealth boot
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

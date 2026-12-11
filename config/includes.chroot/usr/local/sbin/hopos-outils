@@ -1,0 +1,392 @@
+#!/usr/bin/python3 -I
+"""hopos-outils — outils de sécurité hopOS absents de Debian (Metasploit, Burp Suite, ZAP, nuclei…).
+
+    sudo hopos-outils installer [ID…]   installe les versions du manifeste (tous par défaut)
+    sudo hopos-outils maj                met à jour vers les versions du manifeste
+    hopos-outils liste                   état de chaque outil
+    sudo hopos-outils lanceurs           recrée les lanceurs de la liste des applications
+    sudo hopos-outils kali activer       facultatif : outils Kali, à installer un par un (priorité basse)
+    sudo hopos-outils kali desactiver    retire le dépôt Kali
+
+Les versions, adresses et empreintes SHA-256 viennent de /usr/share/hopos/outils/manifeste.json,
+livré par le paquet signé hopos-outils. Un fichier dont l'empreinte diffère n'est jamais installé.
+Codes de sortie : 0 tout est installé, 1 un outil n'a pas pu l'être (réseau…), 2 empreinte invalide.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import zipfile
+from pathlib import Path
+
+MANIFESTE = Path("/usr/share/hopos/outils/manifeste.json")
+CLES = Path("/usr/share/hopos/outils/cles")
+ETAT = Path("/var/lib/hopos/outils")
+BIN = Path("/usr/local/bin")
+LANCEURS = Path("/usr/share/applications")
+PIPX_ENV = {"PIPX_HOME": "/opt/pipx", "PIPX_BIN_DIR": "/usr/local/bin", "PIPX_MAN_DIR": "/usr/local/share/man",
+            "PIP_DISABLE_PIP_VERSION_CHECK": "1", "PIP_NO_CACHE_DIR": "1"}
+CATEGORIES = {
+    "reco": "Reconnaissance", "web": "Web", "vuln": "Vulnerabilites", "exploit": "Exploitation",
+    "mdp": "Identifiants", "interne": "Interne", "sansfil": "SansFil", "trafic": "Trafic",
+    "forensique": "Forensique", "defense": "Defense", "services": "Services",
+}
+# Outils fournis par Debian : un lanceur chacun dans les dossiers hopOS (s'ils sont installés).
+DEBIAN = [
+    ("nmap", "Nmap", "reco", "Découverte du réseau et des services"),
+    ("masscan", "Masscan", "reco", "Scanner de ports à très grande vitesse"),
+    ("dnsrecon", "DNSRecon", "reco", "Énumération DNS"),
+    ("dnsenum", "dnsenum", "reco", "Énumération DNS"),
+    ("fierce", "Fierce", "reco", "Recherche de sous-domaines"),
+    ("recon-ng", "Recon-ng", "reco", "Cadre de reconnaissance OSINT"),
+    ("whatweb", "WhatWeb", "web", "Identification des technologies web"),
+    ("sqlmap", "sqlmap", "web", "Injection SQL automatisée"),
+    ("nikto", "Nikto", "web", "Scanner de serveurs web"),
+    ("gobuster", "Gobuster", "web", "Recherche de répertoires et sous-domaines"),
+    ("ffuf", "ffuf", "web", "Fuzzing web rapide"),
+    ("wfuzz", "Wfuzz", "web", "Fuzzing web"),
+    ("dirb", "DIRB", "web", "Recherche de contenu web"),
+    ("john", "John the Ripper", "mdp", "Cassage de mots de passe"),
+    ("hashcat", "Hashcat", "mdp", "Cassage d'empreintes sur carte graphique"),
+    ("hydra", "Hydra", "mdp", "Attaque d'authentification en ligne"),
+    ("smbmap", "SMBMap", "interne", "Énumération des partages SMB"),
+    ("bettercap", "Bettercap", "trafic", "Attaques réseau et interception"),
+    ("tcpdump", "tcpdump", "trafic", "Capture de trafic"),
+    ("proxychains4", "ProxyChains", "trafic", "Faire passer un outil par un proxy"),
+    ("aircrack-ng", "Aircrack-ng", "sansfil", "Audit Wi-Fi"),
+    ("wifite", "Wifite", "sansfil", "Audit Wi-Fi automatisé"),
+    ("reaver", "Reaver", "sansfil", "Attaque WPS"),
+    ("binwalk", "Binwalk", "forensique", "Analyse de micrologiciels"),
+    ("foremost", "Foremost", "forensique", "Récupération de fichiers"),
+    ("yara", "YARA", "forensique", "Règles de détection de logiciels malveillants"),
+    ("steghide", "Steghide", "forensique", "Stéganographie"),
+]
+
+
+class Integrite(Exception):
+    """Empreinte invalide : jamais installé."""
+
+
+def ecrire(msg: str) -> None:
+    print(msg, flush=True)
+
+
+def lancer(cmd: list[str], env: dict | None = None, cwd: str | None = None) -> None:
+    subprocess.run(cmd, check=True, env={**os.environ, **(env or {})}, cwd=cwd)
+
+
+def manifeste() -> list[dict]:
+    return json.loads(MANIFESTE.read_text(encoding="utf-8"))["outils"]
+
+
+def etat(o: dict) -> str:
+    f = ETAT / o["id"]
+    return f.read_text().strip() if f.exists() else ""
+
+
+def signature(o: dict) -> str:
+    return f"{o['version']} {o.get('commit', o.get('sha256', ''))}".strip()
+
+
+def telecharger(url: str, sha: str, dest: Path) -> None:
+    lancer(["curl", "-fsSL", "--proto", "=https", "--tlsv1.2", "--retry", "8", "--retry-delay", "5",
+            "--retry-all-errors", "-o", str(dest), url])
+    h = hashlib.sha256()
+    with dest.open("rb") as f:
+        while bloc := f.read(1 << 20):
+            h.update(bloc)
+    if h.hexdigest() != sha:
+        dest.unlink(missing_ok=True)
+        raise Integrite(f"empreinte invalide pour {url}")
+
+
+def extraire(archive: Path, kind: str, vers: Path) -> None:
+    vers.mkdir(parents=True, exist_ok=True)
+    if kind == "zip":
+        with zipfile.ZipFile(archive) as z:
+            for m in z.infolist():
+                cible = (vers / m.filename).resolve()
+                if not str(cible).startswith(str(vers.resolve())):
+                    raise Integrite(f"chemin dangereux dans l'archive : {m.filename}")
+            z.extractall(vers)
+            for m in z.infolist():  # zipfile ne garde pas les droits d'exécution
+                mode = (m.external_attr >> 16) & 0o777
+                if mode:
+                    os.chmod(vers / m.filename, mode)
+    else:
+        with tarfile.open(archive) as t:
+            t.extractall(vers, filter="data")
+
+
+def racine_unique(d: Path) -> Path:
+    enfants = [p for p in d.iterdir()]
+    return enfants[0] if len(enfants) == 1 and enfants[0].is_dir() else d
+
+
+def installer_binaire(src: Path, nom: str) -> None:
+    shutil.copyfile(src, BIN / nom)
+    os.chmod(BIN / nom, 0o755)
+
+
+def wrapper(nom: str, cible: str, env: str = "") -> None:
+    (BIN / nom).write_text(f'#!/bin/sh\n{env}exec "{cible}" "$@"\n', encoding="utf-8")
+    os.chmod(BIN / nom, 0o755)
+
+
+def installer_github(o: dict, tmp: Path) -> None:
+    f = tmp / o.get("nom_fichier", "fichier")
+    telecharger(o["url"], o["sha256"], f)
+    kind = o["archive"]
+    if kind == "deb":
+        lancer(["apt-get", "install", "-y", str(f)], {"DEBIAN_FRONTEND": "noninteractive"})
+        return
+    if kind == "fichier":
+        dest = Path(o["fichier"])
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(f, dest)
+        os.chmod(dest, 0o755)
+        return
+    if kind == "brut":
+        for nom in o["binaires"].values():
+            installer_binaire(f, nom)
+        return
+    ex = tmp / "x"
+    extraire(f, kind, ex)
+    if "appli" in o:
+        a = o["appli"]
+        dossier = Path(a["dossier"])
+        shutil.rmtree(dossier, ignore_errors=True)
+        shutil.copytree(racine_unique(ex), dossier, symlinks=True)
+        wrapper(a["commande"], str(dossier / a["lanceur"]))
+        for nom, rel in a.get("autres", {}).items():
+            wrapper(nom, str(dossier / rel))
+        return
+    for membre, nom in o["binaires"].items():
+        trouves = [p for p in ex.rglob(membre) if p.is_file()]
+        if not trouves:
+            raise RuntimeError(f"{membre} introuvable dans l'archive")
+        installer_binaire(trouves[0], nom)
+
+
+def installer_git(o: dict) -> None:
+    d = Path(o["dossier"])
+    if not (d / ".git").is_dir():
+        shutil.rmtree(d, ignore_errors=True)
+        d.mkdir(parents=True)
+        lancer(["git", "init", "-q", str(d)])
+    lancer(["git", "-C", str(d), "fetch", "-q", "--depth", "1", o["url"], o["commit"]])
+    lancer(["git", "-C", str(d), "checkout", "-q", "--force", "FETCH_HEAD"])
+    tete = subprocess.run(["git", "-C", str(d), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    if tete != o["commit"]:
+        raise Integrite(f"{o['id']} : version git inattendue ({tete})")
+    lancer(["git", "-C", str(d), "gc", "-q", "--prune=now"])
+    if "venv" in o:
+        v = d / ".venv"
+        lancer(["python3", "-m", "venv", str(v)])
+        lancer([str(v / "bin/pip"), "install", "-q", "-r", str(d / o["venv"])], PIPX_ENV)
+    for nom, cible in o.get("liens", {}).items():
+        if "venv" in o:
+            (BIN / nom).unlink(missing_ok=True)
+            (BIN / nom).write_text(f'#!/bin/sh\ncd "{d}" && exec "{d}/.venv/bin/python" "{d}/{cible}" "$@"\n')
+            os.chmod(BIN / nom, 0o755)
+        else:
+            os.chmod(d / cible, 0o755)
+            (BIN / nom).unlink(missing_ok=True)
+            (BIN / nom).symlink_to(d / cible)
+    if o["id"] == "seclists":
+        w = Path("/usr/share/wordlists")
+        w.mkdir(exist_ok=True)
+        (w / "seclists").unlink(missing_ok=True)
+        (w / "seclists").symlink_to(d)
+        # Emplacements habituels des listes de mots (comme sur les distributions de pentest)
+        if Path("/usr/share/dirb/wordlists").is_dir() and not (w / "dirb").exists():
+            (w / "dirb").symlink_to("/usr/share/dirb/wordlists")
+        rock = d / "Passwords/Leaked-Databases/rockyou.txt.tar.gz"
+        if rock.exists():
+            with tarfile.open(rock) as t:
+                t.extractall(w, filter="data")
+
+
+def installer_apt(o: dict) -> None:
+    dep = o["depot"]
+    cle = CLES / dep["cle"]
+    fpr = subprocess.run(["gpg", "--show-keys", "--with-colons", str(cle)], capture_output=True, text=True).stdout
+    if f"fpr:::::::::{dep['empreinte']}:" not in fpr:
+        raise Integrite(f"clé du dépôt {dep['nom']} inattendue")
+    trousseau = Path(f"/usr/share/keyrings/hopos-{dep['nom']}.gpg")
+    lancer(["gpg", "--batch", "--yes", "--dearmor", "-o", str(trousseau), str(cle)])
+    Path(f"/etc/apt/sources.list.d/hopos-{dep['nom']}.sources").write_text(
+        f"Types: deb\nURIs: {dep['url']}\nSuites: {dep['suite']}\nComponents: {dep['composants']}\n"
+        f"Signed-By: {trousseau}\n", encoding="utf-8")
+    lancer(["apt-get", "update", "-o", f"Dir::Etc::sourcelist=sources.list.d/hopos-{dep['nom']}.sources",
+            "-o", "Dir::Etc::sourceparts=-", "-o", "APT::Get::List-Cleanup=0"])
+    lancer(["apt-get", "install", "-y", o["paquet"]], {"DEBIAN_FRONTEND": "noninteractive"})
+
+
+def installer_un(o: dict) -> None:
+    t = o["type"]
+    with tempfile.TemporaryDirectory(prefix="hopos-outils-") as d:
+        tmp = Path(d)
+        if t == "github":
+            installer_github(o, tmp)
+        elif t == "gh-brut":
+            dest = Path(o["fichier"])
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            telecharger(o["url"], o["sha256"], tmp / "f")
+            shutil.copyfile(tmp / "f", dest)
+        elif t == "pipx":
+            lancer(["pipx", "install", "--force", f"{o['pypi']}=={o['version']}"], PIPX_ENV)
+        elif t == "pipx-git":
+            lancer(["pipx", "install", "--force", f"git+{o['url']}@{o['commit']}"], PIPX_ENV)
+        elif t == "gem":
+            lancer(["gem", "install", "--no-document", o["gem"], "-v", o["version"]])
+        elif t == "git":
+            installer_git(o)
+        elif t == "burp":
+            f = tmp / "burpsuite.sh"
+            telecharger(o["url"], o["sha256"], f)
+            lancer(["sh", str(f), "-q", "-overwrite", "-dir", "/opt/BurpSuite"])
+            wrapper("burpsuite", "/opt/BurpSuite/BurpSuite")
+        elif t == "apt":
+            installer_apt(o)
+        else:
+            raise RuntimeError(f"méthode inconnue : {t}")
+    if t == "pipx" or t == "pipx-git":
+        subprocess.run(["chmod", "-R", "go=rX", "/opt/pipx"], check=False)
+    ETAT.mkdir(parents=True, exist_ok=True)
+    (ETAT / o["id"]).write_text(signature(o) + "\n")
+
+
+def lanceur(fid: str, nom: str, cat: str, desc: str, commande: str, graphique: bool) -> None:
+    if graphique:
+        exe = commande
+    else:
+        exe = f'hopos-terminal --titre "{nom}" -- sh -c "{commande} --help 2>&1 | head -40; exec ${{SHELL:-/bin/sh}}"'
+    (LANCEURS / f"hopos-outil-{fid}.desktop").write_text(
+        "[Desktop Entry]\nType=Application\n"
+        f"Name={nom}\nComment={desc}\nExec={exe}\nIcon=utilities-terminal\nTerminal=false\n"
+        f"Categories=X-hopOS-{CATEGORIES[cat]};\nX-hopOS-Outil=true\n", encoding="utf-8")
+
+
+def lanceurs() -> None:
+    for f in LANCEURS.glob("hopos-outil-*.desktop"):
+        f.unlink()
+    for o in manifeste():
+        a = o.get("appli")
+        commande = (a or {}).get("commande") or o.get("commande") or next(iter(o.get("binaires", {}).values()), "") \
+            or next(iter(o.get("liens", {})), "") or (o["id"] if o["type"] in ("gem", "burp") else "")
+        if commande and shutil.which(commande):
+            lanceur(o["id"], o["nom"], o["cat"], o["desc"], commande, bool(a and a.get("graphique")) or o["id"] == "burpsuite")
+    for cmd, nom, cat, desc in DEBIAN:
+        if shutil.which(cmd):
+            lanceur(cmd, nom, cat, desc, cmd, False)
+    subprocess.run(["update-desktop-database", "-q", str(LANCEURS)], check=False)
+
+
+def installer(ids: list[str], seulement_nouveaux: bool) -> int:
+    if os.geteuid() != 0:
+        ecrire("Lance la commande avec sudo.")
+        return 1
+    outils = manifeste()
+    if ids:
+        inconnus = set(ids) - {o["id"] for o in outils}
+        if inconnus:
+            ecrire("Outils inconnus : " + ", ".join(sorted(inconnus)))
+            return 1
+        outils = [o for o in outils if o["id"] in ids]
+    code = 0
+    for o in outils:
+        if seulement_nouveaux and etat(o) == signature(o):
+            continue
+        ecrire(f"==> {o['nom']} {o['version']}")
+        try:
+            installer_un(o)
+        except Integrite as e:
+            ecrire(f"  ✗ REFUSÉ : {e}")
+            code = 2
+        except (subprocess.CalledProcessError, OSError, RuntimeError) as e:
+            ecrire(f"  ✗ non installé : {e}")
+            code = max(code, 1)
+    lanceurs()
+    return code
+
+
+def liste() -> int:
+    for o in manifeste():
+        e = etat(o)
+        s = "à jour" if e == signature(o) else ("mise à jour disponible" if e else "non installé")
+        ecrire(f"{o['nom']:<28} {o['version']:<22} {s}")
+    return 0
+
+
+KALI_SOURCES = Path("/etc/apt/sources.list.d/hopos-kali.sources")
+KALI_PIN = Path("/etc/apt/preferences.d/hopos-kali")
+KALI_TROUSSEAU = Path("/usr/share/keyrings/hopos-kali.gpg")
+KALI_EMPREINTE = "827C8569F2518CC677FECA1AED65462EC8D5E4C5"
+
+
+def kali(action: str) -> int:
+    """Dépôt Kali facultatif, décidé par l'utilisateur : priorité basse, jamais pour le système."""
+    if action == "etat":
+        ecrire("Outils Kali : " + ("activés (priorité basse)" if KALI_SOURCES.exists() else "désactivés"))
+        return 0
+    if os.geteuid() != 0:
+        ecrire("Lance la commande avec sudo.")
+        return 1
+    if action == "desactiver":
+        for f in (KALI_SOURCES, KALI_PIN, KALI_TROUSSEAU):
+            f.unlink(missing_ok=True)
+        subprocess.run(["apt-get", "update", "-qq"], check=False)
+        ecrire("Dépôt Kali retiré. Les outils déjà installés restent ; « apt remove » les retire.")
+        return 0
+    if action != "activer":
+        ecrire("Usage : sudo hopos-outils kali activer|desactiver ; hopos-outils kali etat")
+        return 1
+    ecrire("Attention : mélanger Debian et Kali peut casser des mises à jour. hopOS limite le risque :\n"
+           "le dépôt Kali a une priorité basse (aucun paquet du système n'en vient) et l'interface\n"
+           "de Kali reste interdite. Installez ensuite un outil précis : sudo apt install <outil>.")
+    cle = CLES / "kali.asc"
+    fpr = subprocess.run(["gpg", "--show-keys", "--with-colons", str(cle)], capture_output=True, text=True).stdout
+    if f"fpr:::::::::{KALI_EMPREINTE}:" not in fpr:
+        ecrire("Clé Kali inattendue : rien n'est activé.")
+        return 2
+    lancer(["gpg", "--batch", "--yes", "--dearmor", "-o", str(KALI_TROUSSEAU), str(cle)])
+    KALI_SOURCES.write_text("Types: deb\nURIs: http://kali.download/kali\nSuites: kali-rolling\n"
+                            f"Components: main contrib non-free non-free-firmware\nSigned-By: {KALI_TROUSSEAU}\n",
+                            encoding="utf-8")
+    # Priorité 50 : un paquet Kali ne remplace jamais un paquet Debian ; seuls les outils
+    # absents de Debian s'installent depuis Kali, à la demande.
+    KALI_PIN.write_text("Package: *\nPin: release o=Kali\nPin-Priority: 50\n", encoding="utf-8")
+    lancer(["apt-get", "update"])
+    ecrire("Outils Kali disponibles. Exemple : sudo apt install responder  (liste : apt list 'kali-tools-*')")
+    return 0
+
+
+def main(argv: list[str]) -> int:
+    cmd = argv[1] if len(argv) > 1 else "liste"
+    if cmd == "kali":
+        return kali(argv[2] if len(argv) > 2 else "etat")
+    if cmd == "installer":
+        return installer(argv[2:], seulement_nouveaux=True)
+    if cmd == "maj":
+        return installer([], seulement_nouveaux=True)
+    if cmd == "liste":
+        return liste()
+    if cmd == "lanceurs":
+        if os.geteuid() != 0:
+            ecrire("Lance la commande avec sudo.")
+            return 1
+        lanceurs()
+        return 0
+    ecrire(__doc__)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

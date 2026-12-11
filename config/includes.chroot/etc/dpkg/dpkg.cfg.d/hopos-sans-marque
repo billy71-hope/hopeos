@@ -1,0 +1,2 @@
+# hopOS : les fonds d'écran de la distribution de base ne s'affichent pas dans les Paramètres.
+path-exclude=/usr/share/gnome-background-properties/kali-*

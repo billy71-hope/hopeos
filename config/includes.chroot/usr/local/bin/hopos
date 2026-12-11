@@ -1,0 +1,3 @@
+#!/bin/sh
+# hopos — console hopOS (Python isolé : ni PYTHONPATH ni site utilisateur)
+exec /usr/bin/python3 -I -c 'import sys; sys.path.insert(0, "/usr/local/lib/hopos"); from hopos.cli import main; sys.exit(main(sys.argv[1:]))' "$@"

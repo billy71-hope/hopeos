@@ -1,0 +1,51 @@
+#!/bin/sh
+# hopOS — assistant de premier démarrage : visage, Claude, profil réseau, mission.
+# Relançable à tout moment : hopos-welcome
+command -v zenity >/dev/null 2>&1 || exit 0
+T="Bienvenue dans hopOS"
+Z() { zenity --width=460 --title="$T" "$@" 2>/dev/null; }
+
+Z --info --icon-name=hopos --ok-label="Commencer" \
+  --text="<b>hopOS 1.0.0 · hopAI</b>\n\nQuatre étapes rapides pour configurer votre poste :\n\n  1. Déverrouillage par le visage\n  2. Connexion de hopAI à votre abonnement Claude\n  3. Profil réseau\n  4. Première mission\n\nChaque étape peut être passée et refaite plus tard." || exit 0
+
+# 1. Visage (écran de connexion et de verrouillage uniquement)
+if Z --question --ok-label="Enregistrer mon visage" --cancel-label="Passer" \
+     --text="<b>1/4 · Déverrouillage facial</b>\n\nDéverrouille l'écran de session et de verrouillage.\nLe disque et sudo restent protégés par code.\n\nRegardez la caméra environ 10 secondes, bien éclairé."; then
+	hopos-terminal --titre "Enrôlement du visage" -- sh -c 'sudo /usr/local/sbin/hopos-face enroll "$USER"; echo; printf "Entrée pour fermer. "; read -r _' >/dev/null 2>&1
+fi
+
+# 2. Claude (connexion durable par jeton d'abonnement)
+if Z --question --ok-label="Connecter hopAI" --cancel-label="Passer" \
+     --text="<b>2/4 · hopAI et votre abonnement Claude</b>\n\nhopAI utilise votre abonnement Claude Pro / Max, sans facturation API.\nUn jeton longue durée évite les déconnexions."; then
+	hopos-terminal --titre "Connexion de hopAI" -- sh -c 'hopai --login; echo; printf "Entrée pour fermer. "; read -r _' >/dev/null 2>&1
+fi
+
+# 3. Profil réseau
+PROFIL=$(Z --list --radiolist --height=300 --text="<b>3/4 · Profil réseau</b>" \
+	--column="" --column="Profil" --column="Usage" \
+	TRUE maison "Réseau de confiance, DNS chiffré" \
+	FALSE public "Wi-Fi public : furtif + coupe-circuit VPN" \
+	FALSE client "Chez un client : furtif, déguisé en poste Windows")
+if [ -n "$PROFIL" ]; then
+	hopos-terminal --titre "Profil réseau" -- sh -c "sudo hopos profile $PROFIL; echo; printf 'Entrée pour fermer. '; read -r _" >/dev/null 2>&1
+fi
+
+# 4. Mission
+if Z --question --ok-label="Créer une mission" --cancel-label="Plus tard" \
+     --text="<b>4/4 · Première mission</b>\n\nUne mission = un coffre chiffré avec périmètre, fenêtre autorisée,\nnotes par hôte, preuves, identifiants et checklists."; then
+	FORM=$(Z --forms --text="Nouvelle mission" --separator="|" \
+		--add-entry="Nom (lettres, chiffres, - _)" --add-entry="Client" \
+		--add-entry="Périmètre (ex. 10.0.0.0/24,cible.fr)" \
+		--add-entry="Début (AAAA-MM-JJ HH:MM)" --add-entry="Fin (AAAA-MM-JJ HH:MM)")
+	if [ -n "$FORM" ]; then
+		IFS='|' read -r N C S D F <<FORMEOF
+$FORM
+FORMEOF
+		hopos-terminal --titre "Mission" -- hopos mission new "$N" --client "$C" --scope "$S" --start "$D" --end "$F" >/dev/null 2>&1
+	fi
+fi
+
+if Z --question --icon-name=hopos --ok-label="Ouvrir le guide" --cancel-label="Terminer" \
+     --text="<b>hopOS est prêt.</b>\n\n• <b>Centre de contrôle</b> (menu) : toutes les applications hopOS\n• Dites « hopai » ou Super+Espace pour parler à hopAI\n• Super+Maj+Échap : bouton panique\n• Super+Impr : capture de preuve\n• <b>Ctrl+H</b> : tous les raccourcis\n\nLe <b>guide d'utilisation</b> explique tout, pas à pas (menu → Guide d'utilisation hopOS)."; then
+	xdg-open /usr/share/doc/hopos/guide-utilisateur.html >/dev/null 2>&1 &
+fi

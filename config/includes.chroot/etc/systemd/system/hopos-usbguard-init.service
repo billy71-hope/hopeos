@@ -1,0 +1,12 @@
+[Unit]
+Description=hopOS — politique USBGuard initiale (autorise les périphériques présents au démarrage)
+Before=usbguard.service
+ConditionPathExists=/usr/bin/usbguard
+
+[Service]
+Type=oneshot
+# Live : régénérée à chaque démarrage. Installé : seulement si la politique est vide.
+ExecStart=/bin/sh -c 'R=/etc/usbguard/rules.conf; if grep -qw "boot=live" /proc/cmdline || [ ! -s "$R" ]; then usbguard generate-policy > "$R.new" && install -m 0600 "$R.new" "$R"; rm -f "$R.new"; fi'
+
+[Install]
+WantedBy=multi-user.target

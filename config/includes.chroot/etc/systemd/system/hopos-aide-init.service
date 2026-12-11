@@ -1,0 +1,14 @@
+[Unit]
+Description=hopOS — base d'intégrité AIDE (première initialisation sur le système installé)
+ConditionPathExists=!/var/lib/aide/aide.db
+ConditionKernelCommandLine=!boot=live
+After=multi-user.target
+
+[Service]
+Type=oneshot
+Nice=19
+IOSchedulingClass=idle
+ExecStart=/bin/sh -c 'aideinit --yes --force && logger -t hopos "base AIDE initialisée"'
+
+[Install]
+WantedBy=multi-user.target

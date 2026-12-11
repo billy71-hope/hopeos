@@ -1,0 +1,137 @@
+/* Applications de la console hopos (Missions, Bouclier, Anonymat, Coffres, Centre).
+   Composants complémentaires : s'appuie uniquement sur les jetons de radar/gui/style.css. */
+
+/* Navigation latérale (« salle d'opérations ») */
+.hopos-side {
+  background-color: var(--color-bg);
+  box-shadow: inset -1px 0 var(--color-line);
+  min-width: 216px;
+  padding: var(--space-3) var(--space-2);
+}
+.side-title {
+  font-family: var(--font-title);
+  font-size: 1.375rem;
+  font-weight: 600;
+  color: var(--color-text);
+  padding: var(--space-2) var(--space-3) var(--space-4);
+}
+list.hopos-nav { background: none; }
+list.hopos-nav > row {
+  border-radius: var(--radius-1);
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: 2px;
+  color: var(--color-muted);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+list.hopos-nav > row:hover { background-color: var(--color-surface-2); color: var(--color-text); }
+list.hopos-nav > row:selected {
+  background-color: var(--color-surface);
+  color: var(--color-accent);
+  font-weight: 600;
+  box-shadow: 0 0 0 1px var(--color-line);
+}
+list.hopos-nav > row:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+
+/* Bandeau d'état : la seule zone qui change de couleur selon la situation */
+.status-band {
+  background-color: var(--color-surface);
+  box-shadow: inset 0 -1px var(--color-line);
+  padding: var(--space-2) var(--space-6);
+  transition: box-shadow 200ms ease, background-color 200ms ease;
+}
+.status-band.band-ok { background-color: var(--color-ok-soft); }
+.status-band.band-mission { background-color: var(--color-mission-soft); }
+.status-band.band-alert { background-color: var(--color-alert-soft); }
+.band-caption { font-size: 0.8125rem; color: var(--color-muted); }
+.band-value { font-size: 0.8125rem; font-weight: 600; color: var(--color-text); }
+
+/* Titre de page */
+.page-title {
+  font-family: var(--font-title);
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: var(--space-2);
+}
+
+/* Journal de sortie des commandes */
+.output-body { padding: var(--space-4); }
+textview.output-log, textview.output-log text {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+textview.output-log { padding: var(--space-3); border-radius: var(--radius-1); border: 1px solid var(--color-line); }
+.output-status { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--color-muted); }
+.output-status.ok { color: var(--color-ok); }
+.output-status.warn { color: var(--color-moyenne); }
+.output-status.bad { color: var(--color-critique); }
+
+/* Barre d'actions sous un bandeau */
+.action-bar { margin-top: var(--space-2); }
+.action-bar button { padding: var(--space-2) var(--space-4); transition: background-color 150ms ease, box-shadow 150ms ease; }
+.action-bar button:hover { box-shadow: 0 0 0 3px var(--color-accent-soft); }
+
+/* Bouton panique : la seule action rouge pleine de l'interface */
+button.panic {
+  background-color: var(--color-alert);
+  color: #FFFFFF;
+  font-family: var(--font-title);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-2);
+  transition: box-shadow 200ms ease, background-color 200ms ease;
+}
+button.panic:hover { box-shadow: 0 0 0 4px var(--color-alert-soft); background-color: #AE2828; }
+button.panic:focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }
+
+/* Grille de lancement des applications (Centre) */
+flowbox.app-grid { padding: 0; }
+flowbox.app-grid > flowboxchild { padding: 0; border-radius: var(--radius-2); }
+button.app-tile {
+  background-color: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-line);
+  border-radius: var(--radius-2);
+  padding: var(--space-4);
+  min-width: 176px;
+  transition: box-shadow 150ms ease, background-color 150ms ease;
+}
+button.app-tile:hover { box-shadow: 0 0 0 1px var(--color-accent), 0 2px 8px rgba(14, 26, 43, 0.08); }
+button.app-tile:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.app-tile-name { font-weight: 600; color: var(--color-text); }
+.app-tile-desc { font-size: 0.8125rem; color: var(--color-muted); }
+
+/* Preuves (Missions) */
+flowbox.evidence-grid > flowboxchild { padding: 0; }
+.evidence-card {
+  background-color: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-line);
+  border-radius: var(--radius-2);
+  padding: var(--space-2);
+}
+.evidence-card picture { border-radius: var(--radius-1); }
+.evidence-caption { font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-muted); }
+
+/* Zone de dépôt (nettoyage des métadonnées) */
+.drop-zone {
+  border: 2px dashed var(--color-line);
+  border-radius: var(--radius-2);
+  padding: var(--space-8);
+  transition: border-color 200ms ease, background-color 200ms ease;
+}
+.drop-zone.active { border-color: var(--color-accent); background-color: var(--color-accent-soft); }
+
+/* Note d'hôte (Markdown affiché en texte brut) */
+textview.note-view, textview.note-view text {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+textview.note-view { padding: var(--space-3); border-radius: var(--radius-1); box-shadow: 0 0 0 1px var(--color-line); }
+
+/* Progression de checklist */
+progressbar.checklist trough { min-height: 6px; border-radius: var(--radius-pill); background-color: var(--color-surface-2); }
+progressbar.checklist progress { min-height: 6px; border-radius: var(--radius-pill); background-color: var(--color-ok); }

@@ -1,0 +1,14 @@
+# hopOS : écran de connexion (GDM). Compilé par GDM à chaque démarrage (/usr/share/gdm/generate-config).
+
+[org/gnome/login-screen]
+logo='/usr/share/hopos/gnome/logo-connexion.png'
+enable-smartcard-authentication=false
+
+[org/gnome/desktop/interface]
+accent-color='blue'
+font-name='IBM Plex Sans 11'
+clock-show-weekday=true
+
+[org/gnome/desktop/background]
+picture-uri='file:///usr/share/hopos/gnome/connexion.svg'
+primary-color='#F7F9FB'

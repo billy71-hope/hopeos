@@ -1,0 +1,259 @@
+#!/bin/sh
+# hopos-rebrand — applique l'identité hopOS au système (idempotent).
+#
+# Lancé à la construction de l'ISO, puis automatiquement après chaque opération APT
+# (/etc/apt/apt.conf.d/99hopos-rebrand) pour qu'une mise à jour ne réintroduise pas
+# la marque de la distribution de base.
+#
+# Ce script ne touche JAMAIS aux licences : /usr/share/doc/*/copyright et les crédits
+# (/usr/share/doc/hopos/CREDITS.md) restent intacts, comme l'exigent les licences libres.
+set -eu
+
+[ "$(id -u)" -eq 0 ] || { echo "hopos-rebrand : à lancer en root." >&2; exit 1; }
+
+MARK="X-hopOS-Rebrand=true"
+
+# Remplace durablement un fichier fourni par un paquet (survit aux mises à jour).
+# Si un autre paquet détourne déjà ce fichier (ex. kali-themes pour le menu Whisker), dpkg refuse un
+# second détournement : on écrit alors simplement par-dessus. Ce script est rejoué après chaque mise
+# à jour (hook APT), donc une réécriture par ce paquet est corrigée aussitôt.
+divert() {
+	case "$(dpkg-divert --truename "$1" 2>/dev/null)" in
+		"$1.base") return 0 ;;
+		"$1"|"") ;;
+		*) return 0 ;;
+	esac
+	dpkg-divert --quiet --local --rename --divert "$1.base" --add "$1"
+}
+
+# Écrit un fichier seulement si son contenu change (évite des écritures inutiles).
+put() {
+	tmp=$(mktemp)
+	cat > "$tmp"
+	if [ -f "$1" ] && cmp -s "$tmp" "$1"; then rm -f "$tmp"; return 0; fi
+	install -D -m "${2:-0644}" "$tmp" "$1"
+	rm -f "$tmp"
+}
+
+# --- 1. Identité du système ------------------------------------------------
+divert /usr/lib/os-release
+# Base du système : Debian (hopOS 1.0.0) ; les anciennes installations basées sur Kali le restent.
+if grep -q '^ID=kali' /usr/lib/os-release.base 2>/dev/null; then
+	BASE_LIKE="kali debian"
+	DEBIAN_LIGNE=""
+else
+	BASE_LIKE="debian"
+	# Nom de la version Debian (ex. trixie) : utilisé par certains installeurs d'outils
+	DEBIAN_CODE=$(sed -n 's/^VERSION_CODENAME=//p' /usr/lib/os-release.base 2>/dev/null || true)
+	DEBIAN_LIGNE=${DEBIAN_CODE:+DEBIAN_CODENAME=$DEBIAN_CODE}
+fi
+put /usr/lib/os-release <<EOF
+PRETTY_NAME="hopOS 1.0.0"
+NAME="hopOS"
+VERSION_ID="1.0.0"
+VERSION="1.0.0"
+ID=hopos
+ID_LIKE="$BASE_LIKE"
+$DEBIAN_LIGNE
+LOGO=hopos
+ANSI_COLOR="1;36"
+HOME_URL="file:///usr/share/doc/hopos/README.md"
+SUPPORT_URL="file:///usr/share/doc/hopos/guide-hopos.md"
+EOF
+# /etc/os-release doit rester un lien vers /usr/lib/os-release
+if [ ! -L /etc/os-release ] || [ "$(readlink /etc/os-release)" != "../usr/lib/os-release" ]; then
+	rm -f /etc/os-release
+	ln -s ../usr/lib/os-release /etc/os-release
+fi
+
+divert /etc/issue
+printf 'hopOS 1.0.0 \\n \\l\n\n' | put /etc/issue
+divert /etc/issue.net
+printf 'hopOS 1.0.0\n' | put /etc/issue.net
+
+divert /etc/motd
+put /etc/motd <<'EOF'
+
+  hopOS 1.0.0 — poste de travail du pentester et de l'analyste.
+  Utilisation réservée aux systèmes possédés ou couverts par une autorisation écrite.
+
+  Les programmes inclus dans hopOS sont des logiciels libres ; les conditions
+  exactes de distribution de chacun figurent dans /usr/share/doc/*/copyright.
+  Crédits : /usr/share/doc/hopos/CREDITS.md
+
+EOF
+
+# --- 2. Démarrage (GRUB du système installé) -------------------------------
+put /etc/default/grub.d/zz-hopos.cfg <<'EOF'
+# hopOS : nom et thème du menu de démarrage (chargé après les réglages de la base)
+GRUB_DISTRIBUTOR="hopOS"
+if [ -f /boot/grub/themes/hopos/theme.txt ]; then
+	GRUB_THEME="/boot/grub/themes/hopos/theme.txt"
+fi
+EOF
+
+# --- 3. Thèmes de bureau : copies renommées hopOS-Dark / hopOS-Light -------
+for base in /usr/share/themes/Kali-Dark /usr/share/themes/Kali-Light; do
+	[ -d "$base" ] || continue
+	dest="/usr/share/themes/hopOS-${base##*-}"
+	rm -rf "$dest.tmp"
+	cp -a "$base" "$dest.tmp"
+	if [ -f "$dest.tmp/index.theme" ]; then
+		sed -i -E 's/Kali/hopOS/g' "$dest.tmp/index.theme"
+	fi
+	rm -rf "$dest"
+	mv "$dest.tmp" "$dest"
+done
+
+# --- 4. Menu Whisker : bouton, titre et favoris hopOS ----------------------
+if [ -f /etc/xdg/xfce4/whiskermenu/defaults.rc ] || [ -f /etc/xdg/xfce4/whiskermenu/defaults.rc.base ]; then
+	divert /etc/xdg/xfce4/whiskermenu/defaults.rc
+	put /etc/xdg/xfce4/whiskermenu/defaults.rc <<'EOF'
+button-title=hopOS
+button-icon=hopos
+show-button-title=false
+show-button-icon=true
+launcher-show-name=true
+launcher-show-description=false
+favorites=exo-terminal-emulator.desktop,exo-file-manager.desktop,exo-web-browser.desktop,org.hopos.Radar.desktop,org.hopos.Sentinelle.desktop,org.hopos.Trafic.desktop,org.hopos.Arsenal.desktop,hopai.desktop,hopos-welcome.desktop
+recent=
+EOF
+fi
+
+# --- 5. Firefox : signets et identité hopOS ---------------------------------
+for dist in /usr/lib/firefox-esr/distribution/distribution.ini /usr/share/firefox-esr/distribution/distribution.ini; do
+	[ -e "$dist" ] || [ -e "$dist.base" ] || continue
+	[ -L "$dist" ] && continue   # lien vers l'autre emplacement : déjà traité
+	divert "$dist"
+	put "$dist" <<'EOF'
+[Global]
+id=hopOS
+version=1.0.0
+about=hopOS 1.0.0
+
+[BookmarksToolbar]
+item.1.title=OWASP Top 10
+item.1.link=https://owasp.org/www-project-top-ten/
+item.2.title=NVD (CVE)
+item.2.link=https://nvd.nist.gov/vuln/search
+item.3.title=Exploit-DB
+item.3.link=https://www.exploit-db.com/
+item.4.title=GTFOBins
+item.4.link=https://gtfobins.github.io/
+item.5.title=CyberChef
+item.5.link=https://gchq.github.io/CyberChef/
+EOF
+done
+
+# --- 6. Entrées de menu : marque remplacée dans les textes affichés ---------
+# Les surcharges vont dans /usr/local/share/applications (prioritaire sur /usr/share).
+OVR=/usr/local/share/applications
+mkdir -p "$OVR"
+for f in /usr/share/applications/*.desktop; do
+	[ -f "$f" ] || continue
+	out="$OVR/$(basename "$f")"
+	# Une surcharge écrite à la main (sans marqueur) n'est jamais remplacée.
+	if [ -f "$out" ] && ! grep -q "^$MARK" "$out"; then continue; fi
+	case "$(basename "$f" .desktop)" in kali-undercover|kali-backtrack|kali-halloween|kali-hidpi-mode|kali-tweaks) continue ;; esac
+	if grep -qiE '^Exec=.*(kali\.org|offsec\.com|offensive-security\.com)' "$f"; then
+		continue   # raccourci vers un site de la distribution de base : masqué en section 7
+	fi
+	if ! grep -qiE '^(Name|GenericName|Comment|Keywords)(\[[^]]*\])?=.*(kali|offsec|offensive security)' "$f"; then
+		[ -f "$out" ] && rm -f "$out"   # la source n'est plus marquée : surcharge obsolète
+		continue
+	fi
+	sed -E \
+		-e '/^(Name|GenericName|Comment|Keywords)(\[[^]]*\])?=/{s/\bKali Linux\b/hopOS/g; s/\bKali\b/hopOS/g; s/\bKALI\b/HOPOS/g; s/\bkali\b/hopos/g}' \
+		-e "0,/^\[Desktop Entry\]/s//[Desktop Entry]\n$MARK/" \
+		"$f" | put "$out"
+done
+# Surcharges dont la source a disparu
+for out in "$OVR"/*.desktop; do
+	[ -f "$out" ] || continue
+	grep -q "^$MARK" "$out" || continue
+	[ -f "/usr/share/applications/$(basename "$out")" ] || rm -f "$out"
+done
+command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database -q "$OVR" 2>/dev/null || true
+
+# --- 7. Utilitaires propres à la distribution de base : masqués -------------
+# (mode « undercover », thème d'Halloween, réglages Kali, mode HiDPI XFCE ; Chromium,
+# installé pour un outil, Chrome restant le seul navigateur visible)
+# et tout raccourci vers les sites de la distribution de base, quel que soit son nom.
+for f in /usr/share/applications/*.desktop; do
+	[ -f "$f" ] || continue
+	id=$(basename "$f" .desktop)
+	case "$id" in
+		kali-undercover|kali-backtrack|kali-halloween|kali-hidpi-mode|kali-tweaks|chromium) ;;
+		*) grep -qiE '^Exec=.*(kali\.org|offsec\.com|offensive-security\.com)' "$f" || continue ;;
+	esac
+	out="$OVR/$id.desktop"
+	if [ -f "$out" ] && ! grep -q "^$MARK" "$out"; then continue; fi
+	printf '[Desktop Entry]\nType=Application\nName=hopOS\nExec=true\nHidden=true\n%s\n' "$MARK" | put "$out"
+done
+
+# --- 8. Icônes de la marque de base remplacées par le symbole hopOS ---------
+# /usr/local/share passe avant /usr/share : les paquets ne sont pas modifiés.
+ICO=/usr/local/share/icons/hicolor/scalable/apps
+if [ -f /usr/share/icons/hicolor/scalable/apps/hopos.svg ]; then
+	for n in kali-menu kali-panel-menu kali-panel-menu-large kali-www kali-docs kali-tweaks kali-undercover; do
+		put "$ICO/$n.svg" < /usr/share/icons/hicolor/scalable/apps/hopos.svg
+	done
+fi
+
+# --- 9. Fonds d'écran de la base retirés des Paramètres GNOME ---------------
+# /etc/dpkg/dpkg.cfg.d/hopos-sans-marque empêche leur réinstallation.
+rm -f /usr/share/gnome-background-properties/kali-*.xml
+
+# --- 10. Firefox : page d'accueil de la base retirée ------------------------
+for pol in /usr/lib/firefox-esr/distribution/policies.json; do
+	[ -e "$pol" ] || [ -e "$pol.base" ] || continue
+	divert "$pol"
+	[ -f "$pol.base" ] || continue
+	python3 - "$pol.base" <<'PY' | put "$pol"
+import json, sys
+d = json.load(open(sys.argv[1]))
+pol = d.setdefault("policies", {})
+pol.pop("Homepage", None)
+print(json.dumps(d, indent=2, ensure_ascii=False))
+PY
+done
+
+# --- 11. Nom de la machine : « kali » devient « hopos » ---------------------
+if [ "$(cat /etc/hostname 2>/dev/null)" = "kali" ]; then
+	echo hopos > /etc/hostname
+	sed -i -E 's/^(127\.0\.1\.1[[:space:]]+)kali([[:space:]].*)?$/\1hopos\2/' /etc/hosts
+	hostname hopos 2>/dev/null || true
+fi
+
+# --- 12. Applications hopOS : jamais lancées automatiquement -----------------
+# Retire des comptes existants les lancements automatiques posés par les anciennes
+# versions (hopAI, Radar, HUD). Le cercle Orbite et le son d'accueil restent automatiques.
+# Seuls ces fichiers hopOS sont visés.
+for home in /home/* /root; do
+	d="$home/.config/autostart"
+	[ -d "$d" ] || continue
+	for n in hopai conky-hud hopos-radar; do
+		f="$d/$n.desktop"
+		[ -f "$f" ] && grep -qE '^Exec=(hopai --hidden|hopos-hud|hopos-radar --background)$' "$f" && rm -f "$f"
+	done
+done
+
+# Cercle Orbite et son d'accueil : présents au démarrage, sous GNOME comme sous XFCE.
+# Une seule fois par compte : si l'utilisateur les retire ensuite, ils ne reviennent pas.
+for home in /home/*; do
+	[ -d "$home/.config" ] || continue
+	marque="$home/.config/hopos/.demarrage-orbite-son"
+	[ -f "$marque" ] && continue
+	u=$(stat -c %U "$home")
+	d="$home/.config/autostart"
+	install -d -o "$u" -g "$u" "$d" "$home/.config/hopos" 2>/dev/null || continue
+	for n in hopos-orbite hopos-welcome-sound; do
+		f="$d/$n.desktop"
+		if [ ! -f "$f" ] || grep -q '^OnlyShowIn=XFCE;$' "$f"; then
+			install -m 644 -o "$u" -g "$u" "/etc/skel/.config/autostart/$n.desktop" "$f" 2>/dev/null || true
+		fi
+	done
+	install -m 644 -o "$u" -g "$u" /dev/null "$marque" 2>/dev/null || true
+done
+
+exit 0

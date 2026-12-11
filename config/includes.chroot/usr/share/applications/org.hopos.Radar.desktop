@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=hopOS Radar
+GenericName=Audit du réseau
+Comment=Cartographie du réseau, ports ouverts et vulnérabilités
+Exec=hopos-radar
+Icon=org.hopos.Radar
+Terminal=false
+Categories=Network;Security;System;
+Keywords=réseau;scan;audit;nmap;vulnérabilités;ports;carte;radar;
+StartupNotify=true
+DBusActivatable=false

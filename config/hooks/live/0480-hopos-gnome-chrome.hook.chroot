@@ -1,0 +1,19 @@
+#!/bin/sh
+# hopOS 1.0.0 : bureau GNOME seul (XFCE retiré) et Google Chrome à la place de Firefox.
+set -eu
+/usr/local/sbin/hopos-gnome activer
+/usr/local/sbin/hopos-gnome retirer-xfce --oui || true
+# Chrome : dépôt officiel de Google (clé vérifiée par empreinte dans hopos-navigateur).
+# Connexion lente : un paquet Chrome pré-téléchargé (./precharger-extras.sh ou copie manuelle dans
+# ~/hopos-cache/extras/files) est utilisé en priorité ; Chrome se met ensuite à jour depuis le dépôt.
+LOCAL=$(ls /var/cache/hopos-extras/files/google-chrome-stable_*_amd64.deb 2>/dev/null | sort -V | tail -1 || true)
+if [ -n "$LOCAL" ] && dpkg-deb -f "$LOCAL" Package | grep -qx google-chrome-stable; then
+	/usr/local/sbin/hopos-navigateur depot
+	DEBIAN_FRONTEND=noninteractive apt-get install -y "$LOCAL"
+	/usr/local/sbin/hopos-navigateur defaut
+else
+	/usr/local/sbin/hopos-navigateur installer
+fi
+# Le menu et les icônes sont remis aux couleurs de hopOS après ces changements de paquets.
+/usr/local/sbin/hopos-rebrand || true
+echo "hopOS : GNOME et Chrome en place."

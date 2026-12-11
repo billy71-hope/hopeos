@@ -1,0 +1,8 @@
+#!/bin/sh
+# hopOS — HUD Conky + fond vivant
+# Conky est un widget de bureau XFCE : sous GNOME (Wayland), le panneau d'état n'est pas lancé.
+case "${XDG_CURRENT_DESKTOP:-}" in *GNOME*) exit 0 ;; esac
+sleep 4
+# Le centre du bureau est occupé par le cercle des applications (hopos-orbite) :
+# le fond animé « pulse » reste disponible : conky -c ~/.config/conky/hopos-pulse.conf
+exec conky -q -c "$HOME/.config/conky/hopos.conf"

@@ -1,0 +1,24 @@
+#!/bin/sh
+# hopOS — identité visuelle complète : aucune marque de la distribution de base visible.
+# Les licences et les crédits sont conservés (/usr/share/doc/*/copyright, CREDITS.md).
+set -eu
+
+chmod 0755 /usr/local/sbin/hopos-rebrand
+chmod 0644 /etc/apt/apt.conf.d/99hopos-rebrand
+
+# Thème GRUB hopOS (fond rendu depuis le visuel de démarrage)
+T=/boot/grub/themes/hopos
+mkdir -p "$T"
+cp /usr/share/hopos/grub-theme/theme.txt /usr/share/hopos/grub-theme/select_*.png "$T/"
+rsvg-convert -w 1920 -h 1080 -b '#F7F9FB' \
+	-o "$T/background.png" /usr/share/hopos/grub-theme/background.svg
+
+# Identité système, menus, Firefox, thèmes (même script qu'après chaque mise à jour)
+/usr/local/sbin/hopos-rebrand
+
+# fastfetch : logo hopOS (sinon il afficherait celui de la base via ID_LIKE)
+chmod 0644 /etc/xdg/fastfetch/config.jsonc /usr/share/hopos/brand/logo-ascii.txt
+
+# Contrôles (ID_LIKE indique la base : debian)
+grep -q '^NAME="hopOS"' /usr/lib/os-release
+grep -q 'GRUB_DISTRIBUTOR="hopOS"' /etc/default/grub.d/zz-hopos.cfg

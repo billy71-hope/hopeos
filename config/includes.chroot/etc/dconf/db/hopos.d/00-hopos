@@ -1,0 +1,173 @@
+# hopOS : réglages par défaut du bureau GNOME (chaque utilisateur peut les modifier).
+# Appliqués par « dconf update » (profil /etc/dconf/profile/user, base système « hopos »).
+
+[org/gnome/desktop/interface]
+color-scheme='default'
+accent-color='blue'
+gtk-theme='Adwaita'
+icon-theme='Adwaita'
+cursor-theme='Adwaita'
+font-name='IBM Plex Sans 11'
+document-font-name='IBM Plex Sans 11'
+monospace-font-name='IBM Plex Mono 11'
+clock-show-weekday=true
+
+[org/gnome/desktop/background]
+picture-uri='file:///usr/share/backgrounds/hopos/hopos-wallpaper.svg'
+picture-uri-dark='file:///usr/share/backgrounds/hopos/hopos-wallpaper.svg'
+picture-options='zoom'
+primary-color='#F7F9FB'
+
+[org/gnome/desktop/screensaver]
+picture-uri='file:///usr/share/hopos/gnome/connexion.svg'
+picture-options='zoom'
+primary-color='#F7F9FB'
+lock-enabled=true
+lock-delay=uint32 0
+
+[org/gnome/desktop/session]
+idle-delay=uint32 300
+
+[org/gnome/desktop/wm/preferences]
+button-layout='appmenu:minimize,maximize,close'
+titlebar-font='IBM Plex Sans SemiBold 11'
+
+[org/gnome/shell]
+favorite-apps=['calamares-install-debian.desktop', 'org.hopos.Centre.desktop', 'org.hopos.Missions.desktop', 'org.hopos.Radar.desktop', 'org.hopos.Bouclier.desktop', 'org.hopos.Anonymat.desktop', 'org.hopos.Coffres.desktop', 'hopai.desktop', 'org.gnome.Terminal.desktop', 'org.gnome.Nautilus.desktop', 'google-chrome.desktop', 'hopos-outil-burpsuite.desktop', 'hopos-outil-metasploit.desktop', 'kali-burpsuite.desktop', 'kali-metasploit-framework.desktop', 'org.wireshark.Wireshark.desktop']
+enabled-extensions=['dash-to-dock@micxgx.gmail.com', 'appindicatorsupport@rgcjonas.gmail.com']
+disable-user-extensions=false
+
+[org/gnome/shell/extensions/dash-to-dock]
+dock-position='BOTTOM'
+dash-max-icon-size=44
+extend-height=false
+dock-fixed=false
+intellihide=true
+show-trash=false
+show-mounts=false
+show-show-apps-button=true
+show-apps-at-top=false
+running-indicator-style='DOTS'
+custom-background-color=true
+background-color='#FFFFFF'
+transparency-mode='FIXED'
+background-opacity=0.92
+custom-theme-shrink=true
+
+[org/gnome/terminal/legacy/profiles:]
+default='b1dcc9dd-5262-4d8d-a863-c897e6d979b9'
+list=['b1dcc9dd-5262-4d8d-a863-c897e6d979b9']
+
+[org/gnome/terminal/legacy/profiles:/:b1dcc9dd-5262-4d8d-a863-c897e6d979b9]
+visible-name='hopOS'
+use-theme-colors=false
+background-color='#000000'
+foreground-color='#E6EAF0'
+bold-color-same-as-fg=false
+bold-color='#FFFFFF'
+cursor-colors-set=true
+cursor-background-color='#4C8DF6'
+cursor-foreground-color='#000000'
+highlight-colors-set=true
+highlight-background-color='#1D5FD1'
+highlight-foreground-color='#FFFFFF'
+palette=['#1A1D22', '#F0605D', '#3FBF7F', '#E8B04A', '#4C8DF6', '#A78BFA', '#38C3C9', '#C9D1DB', '#5A6270', '#FF8A87', '#6FDCA2', '#F5CB72', '#82B1FF', '#C4B5FD', '#6EE0E4', '#FFFFFF']
+use-system-font=false
+font='IBM Plex Mono 11'
+audible-bell=false
+
+[org/gnome/desktop/wm/keybindings]
+switch-input-source=['<Super>i']
+switch-input-source-backward=['<Shift><Super>i']
+
+[org/gnome/settings-daemon/plugins/media-keys]
+custom-keybindings=['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/hopos-hopai/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/hopos-panique/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/hopos-preuve/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/hopos-radar/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/hopos-raccourcis/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/hopos-terminal/']
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/hopos-hopai]
+name='hopAI : écouter'
+command='hopai --listen'
+binding='<Super>space'
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/hopos-panique]
+name='hopOS : bouton panique'
+command='hopos panic'
+binding='<Shift><Super>Escape'
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/hopos-preuve]
+name='hopOS : capture de preuve'
+command='hopos evidence'
+binding='<Super>Print'
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/hopos-radar]
+name='hopOS : Radar'
+command='hopos-radar'
+binding='<Super>r'
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/hopos-raccourcis]
+name='hopOS : aide-mémoire des raccourcis'
+command='hopos-shortcuts'
+binding='<Primary><Super>h'
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/hopos-terminal]
+name='Terminal'
+command='hopos-terminal'
+binding='<Primary><Alt>t'
+
+# Grille d'applications : outils de sécurité rangés par thème (catégories des lanceurs)
+[org/gnome/desktop/app-folders]
+folder-children=['Reconnaissance', 'Web', 'Vulnerabilites', 'Exploitation', 'Identifiants', 'Interne', 'SansFil', 'Trafic', 'Forensique', 'Defense', 'Services']
+
+[org/gnome/desktop/app-folders/folders/Reconnaissance]
+name='Reconnaissance'
+translate=false
+categories=['X-hopOS-Reconnaissance', 'kali-reconnaissance', 'kali-network-information', 'kali-network-information-dns', 'kali-identity-information', 'kali-host-information', 'kali-network-service-discovery', 'kali-smtp', 'kali-snmp', 'kali-ssl-tls']
+
+[org/gnome/desktop/app-folders/folders/Web]
+name='Analyse web'
+translate=false
+categories=['X-hopOS-Web', 'kali-web-scanning', 'kali-web-vulnerability-scanning']
+
+[org/gnome/desktop/app-folders/folders/Vulnerabilites]
+name='Vulnérabilités'
+translate=false
+categories=['X-hopOS-Vulnerabilites', 'kali-vulnerability-scanning', 'kali-cisco-tools', 'kali-databases', 'kali-network-security-appliances', 'kali-voip']
+
+[org/gnome/desktop/app-folders/folders/Exploitation]
+name='Exploitation'
+translate=false
+categories=['X-hopOS-Exploitation', '08-exploitation-tools', 'kali-resource-development', 'kali-initial-access', 'kali-execution', 'kali-persistence', 'kali-privilege-escalation', 'kali-defense-evasion', 'kali-impact']
+
+[org/gnome/desktop/app-folders/folders/Identifiants]
+name='Mots de passe et identifiants'
+translate=false
+categories=['X-hopOS-Identifiants', 'kali-credential-access', 'kali-brute-force', 'kali-password-cracking', 'kali-password-profiling-wordlists', 'kali-hash-identification', 'kali-pass-the-hash', 'kali-kerberoasting', 'kali-os-credential-dumping', 'kali-unsecured-credentials', 'kali-keylogger', 'kali-voip-credential-access']
+
+[org/gnome/desktop/app-folders/folders/Interne]
+name='Réseau interne et Active Directory'
+translate=false
+categories=['X-hopOS-Interne', 'kali-discovery', 'kali-account-discovery', 'kali-active-directory', 'kali-lateral-movement', 'kali-network-share-discovery', 'kali-process-discovery', 'kali-remote-system-discovery', 'kali-system-network-configuration-discovery']
+
+[org/gnome/desktop/app-folders/folders/SansFil]
+name='Sans fil'
+translate=false
+categories=['X-hopOS-SansFil', 'kali-wifi', 'kali-wifi-credential-access', 'kali-bluetooth', 'kali-radio-frequency']
+
+[org/gnome/desktop/app-folders/folders/Trafic]
+name='Trafic, tunnels et contrôle'
+translate=false
+categories=['X-hopOS-Trafic', 'kali-network-sniffing', 'kali-protocol-tunneling', 'kali-command-and-control', 'kali-application-layer-protocol', 'kali-non-application-layer-protocol', 'kali-collection', 'kali-exfiltration']
+
+[org/gnome/desktop/app-folders/folders/Forensique]
+name='Forensique'
+translate=false
+categories=['X-hopOS-Forensique', 'kali-forensics', 'kali-digital-forensics', 'kali-forensic-carving-tools', 'kali-forensic-imaging-tools', 'kali-pdf-forensics-tools', 'kali-sleuth-kit-suite']
+
+[org/gnome/desktop/app-folders/folders/Defense]
+name='Défense et réponse'
+translate=false
+categories=['X-hopOS-Defense', 'kali-identify', 'kali-protect', 'kali-detect', 'kali-respond', 'kali-recover']
+
+[org/gnome/desktop/app-folders/folders/Services]
+name='Rapports et services'
+translate=false
+categories=['X-hopOS-Services', 'kali-reporting-tools', 'kali-services-and-other-tools', 'kali-system-services']

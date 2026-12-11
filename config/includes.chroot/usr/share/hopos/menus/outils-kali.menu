@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN" "http://www.freedesktop.org/standards/menu-spec/1.0/menu.dtd">
+<!-- hopOS — menu « Outils Kali » de la barre du haut : uniquement les catégories des outils Kali. -->
+<Menu>
+  <Name>Outils Kali</Name>
+  <DefaultAppDirs/>
+  <DefaultDirectoryDirs/>
+  <MergeFile type="path">/etc/xdg/menus/applications-merged/kali-applications.menu</MergeFile>
+</Menu>

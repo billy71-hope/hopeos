@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>hopOS 1.0.0: a Debian-based penetration testing distribution</title>
+  <meta property="og:image" content="https://billy71-hope.github.io/hopos/assets/img/logo-hopos.png">
+  <meta name="description" content="hopOS is a free, open-source penetration testing distribution based on Debian 13, built by Hope Silas Godwin ALLISSOU: download the ISO, verify it and install it.">
+  <meta name="author" content="Hope Silas Godwin ALLISSOU">
+  <link rel="canonical" href="https://billy71-hope.github.io/hopos/en.html">
+  <link rel="alternate" hreflang="fr" href="https://billy71-hope.github.io/hopos/">
+  <link rel="alternate" hreflang="en" href="https://billy71-hope.github.io/hopos/en.html">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/IBMPlexSans-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script src="assets/js/copier.js" defer></script>
+</head>
+<body>
+  <a class="l-skip" href="#installer">Skip to installation steps</a>
+
+  <header class="hero">
+    <img class="hero__art" src="assets/img/courbes.svg" alt="" width="1920" height="1080">
+    <div class="site-header l-container">
+      <div class="site-header__bar">
+        <a class="site-header__brand" href="en.html">
+          <img class="site-header__logo" src="assets/img/logo-hopos.svg" alt="hopOS, home" width="78" height="40">
+        </a>
+        <nav class="site-header__nav" aria-label="Main links">
+          <a href="https://github.com/billy71-hope/hopos/blob/main/README.en.md">Guide</a>
+          <a href="https://github.com/billy71-hope/hopos">Source code</a>
+          <a href="auteur.html">Author</a>
+          <a href="./" hreflang="fr" lang="fr">Français</a>
+        </nav>
+      </div>
+    </div>
+
+    <div class="l-container">
+    <div class="hero__content">
+      <h1 class="hero__title"><img class="hero__logo" src="assets/img/logo-hopos.svg" alt="hopOS" width="1525" height="782"><span class="hero__version">1.0.0</span></h1>
+      <p class="hero__lead">A free and open-source penetration testing distribution built on Debian. It adds its own apps to run an engagement, stay protected, stay anonymous and keep secrets safe.</p>
+      <div class="hero__actions">
+        <a class="button button--primary" href="#telecharger">Download the ISO <span class="button__meta">coming soon</span></a>
+        <a class="button button--secondary" href="#installer">See the steps</a>
+        <a class="button button--secondary" href="https://billy71-hope.github.io/hopos/auteur.html">Meet the author</a>
+      </div>
+      <ul class="hero__facts">
+        <li>64-bit PC (amd64)</li>
+        <li>UEFI and BIOS boot</li>
+        <li>8 GB USB stick</li>
+      </ul>
+    </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="l-section" id="bureau" aria-labelledby="titre-bureau">
+      <div class="l-container">
+        <h2 id="titre-bureau">The hopOS desktop</h2>
+        <p class="l-section__intro">A light GNOME desktop in hopOS colors: white login screen, dock at the bottom and every app one Super key away. Google Chrome is the default browser.</p>
+        <div class="desktop">
+          <figure class="desktop__figure">
+            <div class="desktop__frame">
+              <img src="assets/img/bureau-hopos.webp" srcset="assets/img/bureau-hopos-800.webp 800w, assets/img/bureau-hopos.webp 1600w" sizes="(min-width: 72rem) 68rem, 100vw" alt="hopOS desktop: top bar with menus and mission and VPN status, circle of the twelve hopOS apps in the center, system status panel on the right, black terminal running a leak test, app dock at the bottom." width="1600" height="900" loading="lazy">
+            </div>
+            <figcaption class="desktop__caption">
+              <strong>The desktop</strong>
+              <span>The top bar always shows the current mission, the VPN and the kill switch. The right panel sums up the system, operations and defense.</span>
+            </figcaption>
+          </figure>
+          <figure class="desktop__figure">
+            <div class="desktop__frame">
+              <img src="assets/img/lanceur-hopos.webp" srcset="assets/img/lanceur-hopos-800.webp 800w, assets/img/lanceur-hopos.webp 1600w" sizes="(min-width: 72rem) 68rem, 100vw" alt="App list opened with the Super key: search bar and icons, including Control Center, hopOS Missions, Radar, Shield, hopAI, Burp Suite, Metasploit, Wireshark, the terminal, files and Firefox." width="1600" height="420" loading="lazy">
+            </div>
+            <figcaption class="desktop__caption">
+              <strong>Super key: every app</strong>
+              <span>Pressing Super opens the list of every app, security tools included, with search.</span>
+            </figcaption>
+          </figure>
+          <p class="desktop__note">These screenshots show the previous version's desktop. Screenshots of the 1.0.0 GNOME desktop will follow.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="l-section" id="installer" aria-labelledby="titre-installer">
+      <div class="l-container">
+        <h2 id="titre-installer">Install hopOS</h2>
+        <p class="l-section__intro">Allow about an hour, mostly downloading. Commands copy with one click.</p>
+
+        <ol class="steps">
+          <li class="steps__item" id="telecharger">
+            <h3 class="steps__title">Download the ISO</h3>
+            <div class="steps__body">
+              <p>The ISO downloads as a single file.</p>
+              <div class="download">
+                <div class="download__file">
+                  <span class="download__name">hopOS-1.0.0-leger-amd64.iso</span>
+                  <span class="download__meta">Single file, about 4 GB</span>
+                </div>
+                <span class="button button--primary" aria-disabled="true">Coming soon</span>
+              </div>
+            </div>
+          </li>
+
+          <li class="steps__item">
+            <h3 class="steps__title">Verify the checksum</h3>
+            <div class="steps__body">
+              <p>This check proves the ISO is complete and unmodified. Compute its checksum with your system's command and compare it with the official one:</p>
+              <p class="download__pending">The official checksum will be published here together with the ISO.</p>
+              <div class="os-switch">
+                <div class="terminal"><span class="terminal__label">Linux</span><pre class="terminal__code"><code><span class="terminal__line" data-cmd="sha256sum hopOS-1.0.0-leger-amd64.iso"><span class="terminal__prompt" aria-hidden="true">$ </span>sha256sum hopOS-1.0.0-leger-amd64.iso</span></code></pre></div>
+                <div class="terminal"><span class="terminal__label">macOS and Windows</span><pre class="terminal__code"><code><span class="terminal__line" data-cmd="shasum -a 256 hopOS-1.0.0-leger-amd64.iso"><span class="terminal__prompt" aria-hidden="true">$ </span>shasum -a 256 hopOS-1.0.0-leger-amd64.iso</span>
+<span class="terminal__line" data-cmd="certutil -hashfile hopOS-1.0.0-leger-amd64.iso SHA256"><span class="terminal__prompt" aria-hidden="true">$ </span>certutil -hashfile hopOS-1.0.0-leger-amd64.iso SHA256</span></code></pre></div>
+              </div>
+              <p class="notice notice--danger"><strong>Different checksum?</strong> Do not use the ISO. Delete it and download it again.</p>
+            </div>
+          </li>
+
+          <li class="steps__item">
+            <h3 class="steps__title">Write the ISO to a USB stick</h3>
+            <div class="steps__body">
+              <p class="notice notice--danger"><strong>Everything on the stick will be erased.</strong> Use a stick of at least 8 GB with no data to keep.</p>
+              <p>On Windows or macOS, use <a href="https://etcher.balena.io/">balenaEtcher</a>: pick the ISO, the stick, then "Flash". On Linux, first find the stick: the <code>usb</code> line of the right size. Never use the system disk, often <code>sda</code> or <code>nvme0n1</code>.</p>
+              <div class="os-switch">
+                <div class="terminal"><span class="terminal__label">Linux: find the stick</span><pre class="terminal__code"><code><span class="terminal__line" data-cmd="lsblk -d -o NAME,SIZE,MODEL,TRAN"><span class="terminal__prompt" aria-hidden="true">$ </span>lsblk -d -o NAME,SIZE,MODEL,TRAN</span></code></pre></div>
+                <div class="terminal"><span class="terminal__label">Linux: write the ISO (replace sdX)</span><pre class="terminal__code"><code><span class="terminal__line" data-cmd="sudo dd if=hopOS-1.0.0-leger-amd64.iso of=/dev/sdX bs=4M status=progress conv=fsync"><span class="terminal__prompt" aria-hidden="true">$ </span>sudo dd if=hopOS-1.0.0-leger-amd64.iso of=/dev/sdX bs=4M status=progress conv=fsync</span></code></pre></div>
+              </div>
+            </div>
+          </li>
+
+          <li class="steps__item">
+            <h3 class="steps__title">Boot from the stick and install</h3>
+            <div class="steps__body">
+              <p>Plug in the stick and restart. At startup, open the PC's boot menu: F12, F11, F9 or Esc depending on the brand. Pick the USB stick.</p>
+              <p>The hopOS menu offers two uses. <strong>Live mode</strong> lets you try the system without touching the computer. The <strong>graphical installer</strong> installs hopOS on a disk and erases the chosen disk.</p>
+              <p>If the stick does not show up, disable "Secure Boot" in the PC's UEFI settings and try again.</p>
+              <p class="notice notice--success"><strong>After installing</strong>, update the system from the Control Center or with <code>sudo hopos update</code>. Updates are signed.</p>
+            </div>
+          </li>
+
+          <li class="steps__item">
+            <h3 class="steps__title">Install the security tools</h3>
+            <div class="steps__body">
+              <p>The ISO contains the system, the desktop and the hopOS apps. Penetration testing tools install afterwards, online: about 270 tools from Debian (nmap, Wireshark, sqlmap, John, Hashcat…), then forty reference tools from their authors (Metasploit, Burp Suite, ZAP, Ghidra, nuclei, SecLists…).</p>
+              <div class="terminal"><span class="terminal__label">hopOS terminal, once installed</span><pre class="terminal__code"><code><span class="terminal__line" data-cmd="sudo apt update"><span class="terminal__prompt" aria-hidden="true">$ </span>sudo apt update</span>
+<span class="terminal__line" data-cmd="sudo apt install hopos-outils-debian"><span class="terminal__prompt" aria-hidden="true">$ </span>sudo apt install hopos-outils-debian</span>
+<span class="terminal__line" data-cmd="sudo hopos-outils installer"><span class="terminal__prompt" aria-hidden="true">$ </span>sudo hopos-outils installer</span></code></pre></div>
+              <p>Expect about 7 GB of downloads. Every non-Debian tool is checksum-verified before installation, and <code>sudo hopos update</code> keeps them current.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="l-section" aria-labelledby="titre-contenu">
+      <div class="l-container">
+        <h2 id="titre-contenu">What hopOS includes</h2>
+        <p class="l-section__intro">Debian's security tools, Metasploit, Burp Suite, ZAP and about forty reference tools, plus apps designed for real engagements.</p>
+        <div class="showcase">
+          <ul class="showcase__features">
+            <li>
+              <h3>Missions and Arsenal</h3>
+              <p>One folder per engagement with notes, evidence and scope. The attack console brings the security tools together.</p>
+            </li>
+            <li>
+              <h3>Radar and Sentinel</h3>
+              <p>Network map, Wi-Fi and web audits, traffic analysis, attack detection.</p>
+            </li>
+            <li>
+              <h3>Shield, Anonymity and Vaults</h3>
+              <p>Firewall, kill switch, WireGuard or OpenVPN, leak test and encrypted vaults.</p>
+            </li>
+            <li>
+              <h3>hopAI assistant</h3>
+              <p>A voice assistant that answers to "hopOS" and can drive the tools, with your permission.</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="l-section" aria-labelledby="titre-config">
+      <div class="l-container">
+        <h2 id="titre-config">System requirements</h2>
+        <p class="l-section__intro">hopOS ships hundreds of security tools: plan for disk space.</p>
+        <dl class="specs">
+          <div class="specs__row"><dt>Processor</dt><dd>64-bit x86 (amd64)</dd></div>
+          <div class="specs__row"><dt>Memory</dt><dd>4 GB minimum, 8 GB recommended</dd></div>
+          <div class="specs__row"><dt>Disk</dt><dd>100 GB recommended for installation</dd></div>
+          <div class="specs__row"><dt>USB stick</dt><dd>8 GB minimum</dd></div>
+          <div class="specs__row"><dt>Boot</dt><dd>UEFI or legacy BIOS</dd></div>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="l-container">
+      <div class="site-footer__top">
+        <div class="site-footer__brand">
+          <a href="en.html" class="site-footer__logo-link">
+            <img class="site-footer__logo" src="assets/img/logo-hopos-blanc.svg" alt="hopOS, home" width="104" height="54">
+          </a>
+          <p>A free, non-commercial penetration testing distribution based on Debian.</p>
+          <a class="button button--on-dark" href="en.html#telecharger">Download hopOS 1.0.0</a>
+        </div>
+
+        <nav class="site-footer__nav" aria-label="Footer">
+          <div class="site-footer__group">
+            <h2 class="site-footer__title">The project</h2>
+            <ul>
+              <li><a href="en.html#installer">Install hopOS</a></li>
+              <li><a href="https://github.com/billy71-hope/hopos/blob/main/README.en.md">Guide</a></li>
+              <li><a href="https://github.com/billy71-hope/hopos/blob/main/packaging/CHANGELOG.md">Changelog</a></li>
+              <li><a href="https://github.com/billy71-hope/hopos">Source code</a></li>
+            </ul>
+          </div>
+          <div class="site-footer__group">
+            <h2 class="site-footer__title">The author</h2>
+            <ul>
+              <li><a href="auteur.html">Hope Silas Godwin ALLISSOU</a></li>
+              <li><a href="https://www.linkedin.com/in/hope-allissou-4bbb37402/" rel="me noopener">LinkedIn</a></li>
+              <li><a href="https://github.com/billy71-hope" rel="me noopener">GitHub</a></li>
+              <li><a href="https://wa.me/2290148934653" rel="me noopener">WhatsApp</a></li>
+            </ul>
+          </div>
+          <div class="site-footer__group">
+            <h2 class="site-footer__title">Updates</h2>
+            <ul>
+              <li><a href="https://billy71-hope.github.io/hopos-updates/">Signed repository</a></li>
+              <li><a href="https://billy71-hope.github.io/hopos-updates/hopos-archive-keyring.asc">Public signing key</a></li>
+            </ul>
+            <p class="site-footer__key">Key fingerprint<br><code>D9F6 7454 5EE7 8C28 298E 161B 6D85 B2BB A5AC 95D6</code></p>
+          </div>
+        </nav>
+      </div>
+
+      <div class="site-footer__bottom">
+        <p>© 2026 Hope Silas Godwin ALLISSOU</p>
+        <p>hopOS is based on Debian and is not affiliated with the Debian project or any other distribution.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

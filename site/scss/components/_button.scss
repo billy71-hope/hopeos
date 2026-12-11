@@ -1,0 +1,53 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: var(--space-3) var(--space-6);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease),
+    transform var(--duration-fast) var(--ease);
+
+  &:focus-visible { @include focus-ring; }
+  &:active { transform: translateY(1px); }
+
+  &--primary {
+    background: var(--color-blue);
+    color: #fff;
+
+    &:hover { background: var(--color-blue-strong); color: #fff; text-decoration: none; }
+  }
+
+  &--secondary {
+    background: var(--color-surface);
+    border-color: var(--color-line);
+    color: var(--color-ink);
+
+    &:hover { border-color: var(--color-blue); color: var(--color-blue); text-decoration: none; }
+  }
+
+  &__meta { font-weight: 400; opacity: 0.85; }
+}
+
+// Variante pour fond sombre (pied de page)
+.button--on-dark {
+  background: transparent;
+  border-color: #3d4f61;
+  color: #fff;
+
+  .site-footer &:hover { border-color: #8ab4ff; color: #fff; text-decoration: none; background: rgba(138, 180, 255, 0.08); }
+}
+
+// Bouton inactif (ex. ISO pas encore en ligne)
+.button[aria-disabled="true"] {
+  background: var(--color-line);
+  border-color: transparent;
+  color: var(--color-ink-muted);
+  cursor: not-allowed;
+
+  &:active { transform: none; }
+}

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=hopOS Radar Wi-Fi
+GenericName=Audit Wi-Fi
+Comment=Réseaux sans fil alentour, sécurité (WEP, WPS, WPA3), jumeaux malveillants et canaux
+Exec=hopos-wifi
+Icon=org.hopos.RadarWifi
+Terminal=false
+Categories=Network;Security;
+Keywords=wifi;wlan;sans fil;wps;wpa;evil twin;canaux;radar;
+StartupNotify=true

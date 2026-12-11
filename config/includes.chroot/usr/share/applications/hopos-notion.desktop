@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Notion
+Comment=Notes et documentation (application web isolée)
+Exec=hopos-webapp notion
+Icon=accessories-text-editor
+Categories=Office;
+StartupWMClass=hopos-notion

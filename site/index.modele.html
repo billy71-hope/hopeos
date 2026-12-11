@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Télécharger hopOS 1.0.0</title>
+  <meta property="og:image" content="https://billy71-hope.github.io/hopos/assets/img/logo-hopos.png">
+  <meta name="description" content="hopOS, système personnel de pentest basé sur Debian, créé par Hope Silas Godwin ALLISSOU : téléchargement de l'ISO, vérification et installation.">
+  <meta name="author" content="Hope Silas Godwin ALLISSOU">
+  <link rel="canonical" href="https://billy71-hope.github.io/hopos/">
+  <link rel="alternate" hreflang="fr" href="https://billy71-hope.github.io/hopos/">
+  <link rel="alternate" hreflang="en" href="https://billy71-hope.github.io/hopos/en.html">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/IBMPlexSans-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script src="assets/js/copier.js" defer></script>
+</head>
+<body>
+  <a class="l-skip" href="#installer">Aller aux étapes d'installation</a>
+
+  <header class="hero">
+    <img class="hero__art" src="assets/img/courbes.svg" alt="" width="1920" height="1080">
+    <div class="site-header l-container">
+      <div class="site-header__bar">
+        <a class="site-header__brand" href="./">
+          <img class="site-header__logo" src="assets/img/logo-hopos.svg" alt="hopOS, accueil" width="78" height="40">
+        </a>
+        <nav class="site-header__nav" aria-label="Liens principaux">
+          <a href="https://github.com/billy71-hope/hopos/blob/main/docs/guide-utilisateur.md">Guide</a>
+          <a href="https://github.com/billy71-hope/hopos">Code source</a>
+          <a href="auteur.html">Auteur</a>
+          <a href="en.html" hreflang="en" lang="en">English</a>
+        </nav>
+      </div>
+    </div>
+
+    <div class="l-container">
+    <div class="hero__content">
+      <h1 class="hero__title"><img class="hero__logo" src="assets/img/logo-hopos.svg" alt="hopOS" width="1525" height="782"><span class="hero__version">1.0.0</span></h1>
+      <p class="hero__lead">Un système de pentest personnel, construit sur Debian. Il ajoute ses propres applications pour mener une mission, se protéger, rester anonyme et garder ses secrets à l'abri.</p>
+      <div class="hero__actions">
+        <a class="button button--primary" href="#telecharger">Télécharger l'ISO <span class="button__meta">{{HERO_ISO_META}}</span></a>
+        <a class="button button--secondary" href="#installer">Voir les étapes</a>
+        <a class="button button--secondary" href="https://billy71-hope.github.io/hopos/auteur.html">Découvrir l'auteur</a>
+      </div>
+      <ul class="hero__facts">
+        <li>PC 64 bits (amd64)</li>
+        <li>Démarrage UEFI et BIOS</li>
+        <li>Clé USB de 8 Go</li>
+      </ul>
+    </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="l-section" id="bureau" aria-labelledby="titre-bureau">
+      <div class="l-container">
+        <h2 id="titre-bureau">Le bureau hopOS</h2>
+        <p class="l-section__intro">Un bureau GNOME clair aux couleurs de hopOS : écran de connexion blanc, dock en bas et toutes les applications d'un appui sur la touche Super. Google Chrome est le navigateur par défaut.</p>
+        <div class="desktop">
+          <figure class="desktop__figure">
+            <div class="desktop__frame">
+              <img src="assets/img/bureau-hopos.webp" srcset="assets/img/bureau-hopos-800.webp 800w, assets/img/bureau-hopos.webp 1600w" sizes="(min-width: 72rem) 68rem, 100vw" alt="Bureau hopOS : barre du haut avec les menus et l'état de la mission et du VPN, cercle des douze applications hopOS au centre, panneau d'état du système à droite, terminal noir affichant un contrôle anti-fuite, dock d'applications en bas." width="1600" height="900" loading="lazy">
+            </div>
+            <figcaption class="desktop__caption">
+              <strong>Le bureau</strong>
+              <span>La barre du haut indique en permanence la mission en cours, le VPN et le coupe-circuit. Le panneau de droite résume le système, les opérations et la défense.</span>
+            </figcaption>
+          </figure>
+          <figure class="desktop__figure">
+            <div class="desktop__frame">
+              <img src="assets/img/lanceur-hopos.webp" srcset="assets/img/lanceur-hopos-800.webp 800w, assets/img/lanceur-hopos.webp 1600w" sizes="(min-width: 72rem) 68rem, 100vw" alt="Liste des applications ouverte avec la touche Super : barre de recherche et icônes, dont le Centre de contrôle, hopOS Missions, Radar, Bouclier, hopAI, Burp Suite, Metasploit, Wireshark, le terminal, les fichiers et Firefox." width="1600" height="420" loading="lazy">
+            </div>
+            <figcaption class="desktop__caption">
+              <strong>Touche Super : toutes les applications</strong>
+              <span>Un appui sur la touche Super ouvre la liste de toutes les applications, outils de sécurité compris, avec une recherche.</span>
+            </figcaption>
+          </figure>
+          <p class="desktop__note">Ces captures montrent le bureau de la version précédente. Les captures du bureau GNOME de la version 1.0.0 seront publiées avec l'ISO.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="l-section" id="installer" aria-labelledby="titre-installer">
+      <div class="l-container">
+        <h2 id="titre-installer">Installer hopOS</h2>
+        <p class="l-section__intro">Comptez environ une heure, dont l'essentiel en téléchargement. Les commandes se copient d'un clic.</p>
+
+        <ol class="steps">
+          <li class="steps__item" id="telecharger">
+            <h3 class="steps__title">Télécharger l'ISO</h3>
+            <div class="steps__body">
+              <p>L'ISO se télécharge en un seul fichier. La version 1.0.0 est en cours de publication : le bouton s'activera dès qu'elle sera en ligne.</p>
+              <div class="download">
+                <div class="download__file">
+                  <span class="download__name">{{ISO_NOM}}</span>
+                  <span class="download__meta">Un seul fichier, {{TAILLE_ISO}}</span>
+                </div>
+                {{BOUTON_ISO}}
+              </div>
+            </div>
+          </li>
+
+          <li class="steps__item">
+            <h3 class="steps__title">Vérifier l'empreinte</h3>
+            <div class="steps__body">
+              <p>Cette vérification garantit que l'ISO est complète et n'a pas été modifiée. Calculez l'empreinte de l'ISO avec la commande de votre système, puis comparez-la avec l'empreinte officielle :</p>
+              {{EMPREINTE}}
+              <div class="os-switch">
+                {{VERIFIER_LINUX}}
+                {{VERIFIER_AUTRES}}
+              </div>
+              <p class="notice notice--danger"><strong>Empreinte différente ?</strong> N'utilisez pas l'ISO. Supprimez-la et téléchargez-la de nouveau.</p>
+            </div>
+          </li>
+
+          <li class="steps__item">
+            <h3 class="steps__title">Copier l'ISO sur une clé USB</h3>
+            <div class="steps__body">
+              <p class="notice notice--danger"><strong>Tout le contenu de la clé sera effacé.</strong> Utilisez une clé de 8 Go minimum, sans données à garder.</p>
+              <p>Sous Windows ou macOS, utilisez <a href="https://etcher.balena.io/">balenaEtcher</a> : choisissez l'ISO, la clé, puis « Flash ». Sous Linux, repérez d'abord la clé, la ligne <code>usb</code> de la bonne taille. N'utilisez jamais le disque système, souvent <code>sda</code> ou <code>nvme0n1</code>.</p>
+              <div class="os-switch">
+                {{USB_LISTER}}
+                {{USB_ECRIRE}}
+              </div>
+            </div>
+          </li>
+
+          <li class="steps__item">
+            <h3 class="steps__title">Démarrer sur la clé et installer</h3>
+            <div class="steps__body">
+              <p>Branchez la clé et redémarrez. Au démarrage, ouvrez le menu de démarrage du PC : selon la marque, c'est F12, F11, F9 ou Échap. Choisissez la clé USB.</p>
+              <p>Le menu de hopOS propose deux usages. Le <strong>mode live</strong> sert à essayer le système sans rien toucher à l'ordinateur. L'<strong>installation graphique</strong> installe hopOS sur un disque : elle efface le disque choisi.</p>
+              <p>Si la clé n'apparaît pas, désactivez « Secure Boot » dans les réglages UEFI du PC, puis réessayez.</p>
+              <p class="notice notice--success"><strong>Après l'installation</strong>, le système se met à jour depuis le Centre de contrôle, ou avec <code>sudo hopos update</code>. Les mises à jour sont signées.</p>
+            </div>
+          </li>
+
+          <li class="steps__item">
+            <h3 class="steps__title">Installer les outils de sécurité</h3>
+            <div class="steps__body">
+              <p>L'ISO contient le système, le bureau et les applications hopOS. Les outils de tests d'intrusion s'installent ensuite, connecté à Internet : environ 270 outils de Debian (nmap, Wireshark, sqlmap, John, Hashcat…), puis quarante outils de référence pris chez leurs auteurs (Metasploit, Burp Suite, ZAP, Ghidra, nuclei, SecLists…).</p>
+              {{OUTILS}}
+              <p>Comptez environ 7 Go de téléchargement. Chaque outil hors Debian est vérifié par son empreinte avant d'être installé, et <code>sudo hopos update</code> les tient à jour.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="l-section" aria-labelledby="titre-contenu">
+      <div class="l-container">
+        <h2 id="titre-contenu">Ce que contient hopOS</h2>
+        <p class="l-section__intro">Les outils de sécurité de Debian, Metasploit, Burp Suite, ZAP et une quarantaine d'outils de référence, plus des applications pensées pour le travail en mission.</p>
+        <div class="showcase">
+          <ul class="showcase__features">
+            <li>
+              <h3>Missions et Arsenal</h3>
+              <p>Un dossier par mission avec notes, preuves et périmètre. La console d'attaque rassemble les outils de sécurité.</p>
+            </li>
+            <li>
+              <h3>Radar et Sentinelle</h3>
+              <p>Carte du réseau, audit Wi-Fi et web, analyse de trafic, détection d'attaques.</p>
+            </li>
+            <li>
+              <h3>Bouclier, Anonymat et Coffres</h3>
+              <p>Pare-feu, coupe-circuit, VPN WireGuard ou OpenVPN, test de fuite et coffres chiffrés.</p>
+            </li>
+            <li>
+              <h3>Assistant hopAI</h3>
+              <p>Un assistant vocal qui répond à «&nbsp;hopOS&nbsp;» et peut piloter les outils, avec votre accord.</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="l-section" aria-labelledby="titre-config">
+      <div class="l-container">
+        <h2 id="titre-config">Configuration requise</h2>
+        <p class="l-section__intro">hopOS embarque plusieurs centaines d'outils de sécurité : prévoyez de la place.</p>
+        <dl class="specs">
+          <div class="specs__row"><dt>Processeur</dt><dd>64 bits x86 (amd64)</dd></div>
+          <div class="specs__row"><dt>Mémoire</dt><dd>4 Go minimum, 8 Go conseillés</dd></div>
+          <div class="specs__row"><dt>Disque</dt><dd>100 Go conseillés pour l'installation</dd></div>
+          <div class="specs__row"><dt>Clé USB</dt><dd>8 Go minimum</dd></div>
+          <div class="specs__row"><dt>Démarrage</dt><dd>UEFI ou BIOS classique</dd></div>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+{{FOOTER}}
+</body>
+</html>
