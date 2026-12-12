@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://billy71-hope.github.io/hopos/sitemap.xml
